@@ -216,7 +216,7 @@ slides["cover-4x3"] = page("w grid-bg", f'''
     <div style="margin-top:8px;font:700 28px/1.1 'Inter Tight','Inter';letter-spacing:.01em;color:var(--accent)">Wellness Tracker</div>
     <div class="lede" style="margin-top:16px;font-size:23px;max-width:500px">An iPhone-first tracker for <b style="color:var(--ink)">weight</b>, <b style="color:var(--ink)">workouts</b> and <b style="color:var(--ink)">nutrition</b>, with AI photo estimates and a <b style="color:var(--ink)">daily AI coach</b> running on a Raspberry Pi.</div>
     <div class="pill" style="margin-top:28px;font:600 15px/1 'JetBrains Mono';padding:15px 18px;white-space:nowrap">Live demo · {URL}</div>
-    <div style="margin-top:12px;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#111;border-radius:999px;padding:13px 20px;font:600 16px/1 'JetBrains Mono';white-space:nowrap">{gh(20)}github.com/saltylvn/wellness-tracker</div>
+    <div style="margin-top:12px;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#111;border-radius:999px;padding:13px 20px;font:600 16px/1 'JetBrains Mono';white-space:nowrap">{gh(20)}github.com/saltylvn/develop-wellness-tracker</div>
   </div>
   <div style="position:relative;height:100%">
     <div class="phone" style="position:absolute;width:220px;left:6px;top:92px;transform:rotate(-6deg);border-radius:37px;padding:8px"><img src="ph-weight-chart.png" style="border-radius:30px"></div>
@@ -243,7 +243,7 @@ slides["social-preview"] = page("sp grid-bg", f'''
     <div style="margin-top:6px;font:700 30px/1.1 'Inter Tight','Inter';color:var(--accent)">Wellness Tracker</div>
     <div class="lede" style="margin-top:14px;font-size:21px;max-width:540px">Weight, workouts and nutrition on iPhone, with AI photo estimates and a daily coach on a Raspberry Pi.</div>
     <div class="mono" style="margin-top:20px;font-size:14.5px;font-weight:500;color:var(--muted)">Next.js · TypeScript · Supabase · Gemini · Python · Vercel</div>
-    <div style="margin-top:20px;display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:#111;border-radius:999px;padding:12px 18px;font:600 15px/1 'JetBrains Mono';white-space:nowrap">{gh(17)}github.com/saltylvn/wellness-tracker</div>
+    <div style="margin-top:20px;display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:#111;border-radius:999px;padding:12px 18px;font:600 15px/1 'JetBrains Mono';white-space:nowrap">{gh(17)}github.com/saltylvn/develop-wellness-tracker</div>
   </div>
   <div style="position:relative;height:100%">
     <div class="phone" style="position:absolute;width:196px;left:10px;top:118px;transform:rotate(-6deg);border-radius:33px;padding:7px"><img src="ph-weight-chart.png" style="border-radius:27px"></div>

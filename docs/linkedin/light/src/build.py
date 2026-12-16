@@ -36,7 +36,7 @@ def icon(name, size=26):
 MARK = '<span class="mark"><svg viewBox="0 0 512 512" fill="none" stroke="#111111" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"><path d="M112 344 L212 246 L280 306 L400 186 M322 186 H400 V262"/></svg></span>'
 
 
-REPO = "github.com/saltylvn/wellness-tracker"
+REPO = "github.com/saltylvn/develop-wellness-tracker"
 DEMO = "wellness-tracker-virid.vercel.app"
 
 
