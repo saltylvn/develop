@@ -17,8 +17,8 @@ SNAP = os.path.join(HERE, "snap")  # the WebKit renderer: swiftc -O snap.swift -
 PAGES = {}
 
 # `npx vitest run` on wellness-tracker main (44 files) and `uv run pytest -q` on raspberry-pi-5 main.
-APP_TESTS, AGENT_TESTS = 421, 89
-# Distinct tables created by the 33 migrations: 16 in public, 2 in coach. Row-level security is on for each.
+APP_TESTS, AGENT_TESTS = 434, 89
+# Distinct tables created by the 34 migrations: 16 in public, 2 in coach. Row-level security is on for each.
 TABLES = 18
 STACK = "Next.js, TypeScript, Supabase Postgres, Gemini, Python, Raspberry Pi 5"
 

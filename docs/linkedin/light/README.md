@@ -24,11 +24,11 @@ All text and numbers are in `src/build.py`; the look is in `src/style.css`.
 
 ## Where the numbers come from
 
-Recount before reusing them. As of 18 November 2026:
+Recount before reusing them. As of 16 December 2026:
 
-- **421 app tests:** `npx vitest run --exclude '.claude/**'` (44 files). Without the exclude, vitest also counts any worktrees under `.claude/worktrees`.
+- **434 app tests:** `npx vitest run --exclude '.claude/**'` (44 files). Without the exclude, vitest also counts any worktrees under `.claude/worktrees`.
 - **89 agent tests:** `uv run pytest -q` in the coach agent's repository.
-- **18/18 tables with row-level security:** 18 distinct tables across the 33 migrations (16 in `public`, 2 in `coach`). `supabase/tests/database.test.ts` fails if a public table lacks it, and the two coach tables enable it in their migrations.
+- **18/18 tables with row-level security:** 18 distinct tables across the 34 migrations (16 in `public`, 2 in `coach`). `supabase/tests/database.test.ts` fails if a public table lacks it, and the two coach tables enable it in their migrations.
 - **12.5 s down to about 2 s:** the measured figure in the main README (12.5 s to 1.3-2.5 s) for a photo estimate after racing models.
 - **$0 a month, two database logins with one function each, 7 allowlisted publishers, the schedule, one retry then a note written by code:** the main README's "The coach" section.
 - **Evals, 6 scenarios, 50% to 100% first try:** the coach agent's eval log.
