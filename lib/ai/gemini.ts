@@ -89,7 +89,9 @@ function runModelChain<T>(options: {
   stopped: T; // the answer when a problem means no model will work (like a bad key)
   read: (text: string | undefined) => { done: T } | { retry: T }; // check one model's reply
 }): Promise<T> {
-  const ai = new GoogleGenAI({ apiKey: options.apiKey });
+  // v1beta, not the SDK's v1 default (since @google/genai 3): the "-latest" model
+  // alias in our chain, minimal thinking and JSON-schema replies are served there.
+  const ai = new GoogleGenAI({ apiKey: options.apiKey, apiVersion: "v1beta" });
 
   return raceModels<T>({
     models: buildModelChain(process.env.GEMINI_MODEL),
