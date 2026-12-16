@@ -2,11 +2,24 @@
 
 **A wellness tracker for weight, workouts and nutrition.** An iPhone-first, installable web app (PWA) I designed, built and use every day: log meals by photo or description with AI-estimated calories and macros, plan and log lifting and cardio, and track weight against a goal with a projected goal date.
 
-> **Live demo:** [wellness-tracker-virid.vercel.app](https://wellness-tracker-virid.vercel.app). Tap **Try the demo** for a full sample account, no sign-up needed · **Status:** v2.0, in daily use
+> **Live demo:** [wellness-tracker-virid.vercel.app](https://wellness-tracker-virid.vercel.app). Tap **Try the demo** for a full sample account, no sign-up needed · **Status:** in daily use since October 2026
 
-[![CI](https://github.com/saltylvn/wellness-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/saltylvn/wellness-tracker/actions/workflows/ci.yml)
+[![CI](https://github.com/saltylvn/develop-wellness-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/saltylvn/develop-wellness-tracker/actions/workflows/ci.yml)
 
 ![DEVELOP: the Coach window in the live demo on an iPhone, the coach agent's run from Postgres to the Raspberry Pi, Gemini, a checker and the Coach window, a plain-text summary of how it is built (food logging, speed, database access, link safety, evals), and four numbers: 421 app tests plus 89 on the agent, 18/18 tables with row-level security, about 2 s per photo estimate and $0 a month to run the coach](docs/linkedin/DEVELOP-project-light-4x3.png)
+
+## At a glance
+
+| | |
+| --- | --- |
+| **The problem** | Weight, food and training usually live in separate apps, and logging a meal by hand is slow enough that people stop doing it. |
+| **What I built** | One phone app for all three: a meal photo becomes editable calories and macros in about 2 seconds, workouts are planned for the week and ticked off on the day, and weight is tracked against a goal with a projected date. |
+| **Outcome** | In daily use since October 2026. Runs entirely on free tiers, **$0 a month** including the AI coach. AI estimates went from up to 12.5 s to **1.3–2.5 s**. |
+| **Risk and cost controls** | Invite-only, at most 25 accounts, 40 AI requests per person per day, all enforced in the database rather than in app code. |
+| **Engineering proof** | **434** automated tests, row-level security on **18 of 18** tables (checked on a real Postgres in CI), 34 versioned migrations, a strict per-request CSP, and 5 written decision records. |
+| **Try it** | [Live demo](https://wellness-tracker-virid.vercel.app): tap **Try the demo** for a full sample account, no sign-up. |
+
+**Contents:** [What it does](#what-it-does) · [Screens](#screens) · [How it's built](#how-its-built) · [AI features](#ai-features) · [The coach](#the-coach) · [Security](#security) · [Quality](#quality) · [Engineering decisions](#engineering-decisions) · [Running locally](#running-locally)
 
 ## What it does
 
@@ -30,17 +43,18 @@ Real screenshots from the live demo on an iPhone 15 Pro, in dark mode (the app f
 | <img src="docs/screens/weight.png" width="200" alt="Weight tab: weigh-in status, start / current / target with a progress bar, a chart of weigh-ins and the projected goal date"> | <img src="docs/screens/fitness.png" width="200" alt="Fitness tab on a lifting day: two priority lifts with PRs and the day's exercises with today's logged sets"> | <img src="docs/screens/coach.png" width="200" alt="The Coach window dropped down from the Coach button: today's note with yesterday vs plan, the week so far, today's focus and thumbs up or down"> | <img src="docs/screens/nutrition.png" width="200" alt="Nutrition page: food streak, week strip, calorie ring and macro goals"> |
 | <img src="docs/screens/login.png" width="200" alt="Login: Continue with Google, Log in with password, and Try the demo"> | <img src="docs/screens/fitness-week.png" width="200" alt="Fitness tab: workout streak, the week calendar with each day's icon, the Lift / Cardio planner and the gym barcode"> | | <img src="docs/screens/nutrition-meals.png" width="200" alt="Nutrition page: macros, water tracker, Log food button and the day's meals"> |
 
-## Progress: v1.0 → v2.0
+## Progress: v1.0 → today
 
-DEVELOP v1.0 shipped in October 2026; v2.0 is what's live now.
+DEVELOP v1.0 shipped in October 2026. The `v2.0` tag marks the November redesign; the app has kept shipping since (the Raspberry Pi coach, the Plan tab and the current palette).
 
-| | v1.0 | v2.0 |
+| | v1.0 | Today |
 | --- | --- | --- |
-| Design | Dark theme with green accents | Light orange-and-white redesign, consistent layout across all three tabs, new app icon |
+| Design | Dark theme with green accents | Black and white with orange, purple and mint accents, light and charcoal dark themes, the same layout on every tab, a new app icon |
 | Weight | Weigh-ins, chart and an AI coaching note | A chart from your chosen starting date to today, a weekly loss streak, and bold progress; the AI note was removed as low value |
 | Fitness | Weekly plan, set logging, cardio | Plus priority lifts with PRs, planned cardio and recovery days you tick off, timed sets, weekly walking goals and a gym barcode |
 | Accounts | Google sign-in and a demo | Plus username and password, invite-only sign-up enforced in the database, and an admin view to text invites and see users |
-| Engineering | 232 tests, 13 tables, 21 RLS policies | 359 tests (including the database rules on a real Postgres), 16 tables, 28 RLS policies, decision records, MIT license |
+| Coach | None | A Python agent on a Raspberry Pi writes a daily note, a weekly review and twice-weekly workout picks, shown in the Coach window and the Plan tab |
+| Engineering | 232 tests, 13 tables, 21 RLS policies | 434 tests (including the database rules on a real Postgres), 18 tables, all with RLS (28 policies), 5 decision records, MIT license |
 
 <details>
 <summary>v1.0 screenshots</summary>
@@ -64,7 +78,7 @@ DEVELOP v1.0 shipped in October 2026; v2.0 is what's live now.
 | Hosting and CI    | Vercel (Node 24), GitHub Actions, Dependabot                                       | Every pull request is checked and previewed; every merge to `main` deploys  |
 | Coach agent       | Raspberry Pi 5: Python 3.13, systemd timers, `psycopg`, Gemini REST, RSS feeds, pytest and mypy | Runs on its own at home, for $0; holds only two single-function database logins |
 
-**Data model:** 18 tables (profiles, food entries, saved foods, water, weigh-ins, workout days / exercises / sessions / sets, cardio, sunshine, AI request log, demo state, invite codes, admins, the wait-list, and the coach's config and notes), created by 33 versioned SQL migrations in [`supabase/migrations/`](supabase/migrations/), written so the app keeps working before and after each one runs.
+**Data model:** 18 tables (profiles, food entries, saved foods, water, weigh-ins, workout days / exercises / sessions / sets, cardio, sunshine, AI request log, demo state, invite codes, admins, the wait-list, and the coach's config and notes), created by 34 versioned SQL migrations in [`supabase/migrations/`](supabase/migrations/), written so the app keeps working before and after each one runs.
 
 ## AI features
 
@@ -100,7 +114,7 @@ An always-on **Raspberry Pi 5** at home writes the coaching notes. The agent's c
 
 ## Security
 
-- **Row-level security on all 16 tables** (28 policies): every row belongs to one signed-in user, enforced by Postgres.
+- **Row-level security on all 18 tables** (28 policies): every row belongs to one signed-in user, enforced by Postgres. The coach's two tables have RLS on and no policies at all, so only their own functions can touch them.
 - **Invite-only accounts:** a `BEFORE INSERT` trigger on `auth.users` refuses any new account without an unused, unexpired invite code, including Google sign-ups. Only the admin can create or revoke codes; the admin role lives in a table with no write policies.
 - **The coach's database logins** can each call one function and nothing else, and workout links must be on an allowlist enforced in the database (see [The coach](#the-coach)); all tested on Postgres.
 - **Server-side secrets only:** the Gemini key never reaches the browser; AI replies are treated as untrusted input and validated before use. Google sign-in starts on the server (PKCE).
@@ -126,7 +140,29 @@ An always-on **Raspberry Pi 5** at home writes the coaching notes. The agent's c
 - **Free tiers by design.** Supabase, Gemini and Vercel free tiers, with per-person limits so one user can't use up the shared quota.
 - **A one-click demo, safely.** "Try the demo" signs in to a shared account on the server (the password never reaches the browser), and a Postgres function rebuilds its sample data around the visitor's date, at most hourly.
 
-Longer write-ups of these choices are in [`docs/decisions/`](docs/decisions/).
+Longer write-ups of these choices are in [`docs/decisions/`](docs/decisions/):
+
+1. [Enforce rules in the database](docs/decisions/0001-rules-in-the-database.md)
+2. [Race AI models instead of waiting on one](docs/decisions/0002-race-ai-models.md)
+3. [Store dates as the user's local calendar day](docs/decisions/0003-local-calendar-days.md)
+4. [Ship schema changes the app survives either side of](docs/decisions/0004-forward-compatible-migrations.md)
+5. [Security review: what was fixed, and what is accepted](docs/decisions/0005-security-review.md)
+
+## Project layout
+
+```
+app/                 routes: the three tabs in app/(tabs)/ (weight, workouts, plan), food, settings,
+                     login, auth callback and the AI estimate route (app/api/estimate-food)
+components/          UI pieces; "use client" only where something is interactive
+lib/                 pure logic with a test file next to each (streaks, weight plan, cardio, CSP, invites…)
+lib/ai/              the Gemini provider (one file), the model race, reply validation, the daily limit
+lib/workouts/        the Fitness page's data loading (two round trips, timed by a test) and plan logic
+lib/supabase/        server-only Supabase clients and cookie security
+supabase/migrations/ every table, policy, trigger and function, as versioned SQL
+supabase/tests/      the database rules, tested on an in-memory Postgres (PGlite)
+proxy.ts             a per-request nonce Content Security Policy
+docs/decisions/      decision records
+```
 
 ## Skills
 
@@ -153,7 +189,12 @@ Requires Node.js 24 (see [`.nvmrc`](.nvmrc)) and a free [Supabase](https://supab
 4. Make yourself the admin: `insert into public.app_admins (user_id) select id from auth.users where email = 'YOUR_EMAIL';` (after signing in once; see the end of `20261105000000_username_invites.sql`). Sign-up is invite-only, so create the very first account with the trigger briefly off: `alter table auth.users disable trigger require_invite_code;` then sign in, then `enable` it again.
 5. `npm run dev` and open http://localhost:3000
 
-`npm test` runs the unit tests; `npm run build` makes a production build.
+| Command | What it does |
+| --- | --- |
+| `npm test` | All 434 tests, including the database rules on PGlite (about 5 s, no Supabase needed) |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | TypeScript type check |
+| `npm run build` | Production build |
 
 ### Recruiter demo (optional)
 
