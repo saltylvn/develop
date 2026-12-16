@@ -17,8 +17,8 @@ SNAP = os.path.join(HERE, "snap")  # the WebKit renderer: swiftc -O snap.swift -
 PAGES = {}
 
 # `npx vitest run` on wellness-tracker main (44 files) and `uv run pytest -q` on raspberry-pi-5 main.
-APP_TESTS, AGENT_TESTS = 421, 89
-# Distinct tables created by the 33 migrations: 16 in public, 2 in coach. Row-level security is on for each.
+APP_TESTS, AGENT_TESTS = 434, 89
+# Distinct tables created by the 34 migrations: 16 in public, 2 in coach. Row-level security is on for each.
 TABLES = 18
 STACK = "Next.js, TypeScript, Supabase Postgres, Gemini, Python, Raspberry Pi 5"
 
@@ -36,7 +36,7 @@ def icon(name, size=26):
 MARK = '<span class="mark"><svg viewBox="0 0 512 512" fill="none" stroke="#111111" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"><path d="M112 344 L212 246 L280 306 L400 186 M322 186 H400 V262"/></svg></span>'
 
 
-REPO = "github.com/saltylvn/wellness-tracker"
+REPO = "github.com/saltylvn/develop-wellness-tracker"
 DEMO = "wellness-tracker-virid.vercel.app"
 
 

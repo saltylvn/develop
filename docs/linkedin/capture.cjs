@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
 const { execFileSync } = require('child_process');
 
 const base = 'https://wellness-tracker-virid.vercel.app';
-const BAR = '#141414'; // the app's dark --background, behind the iPhone status bar
+const BAR = 'var(--background)'; // the app's own page color, behind the iPhone status bar
 
 function dayKey(offset = 0) {
   const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Denver' }));
@@ -77,6 +77,7 @@ const monday = dayKey(-dow);
   await shoot('fitness-lifts', `/workouts?date=${monday}`, 'Monday');
   await shoot('nutrition-top', `/food?date=${today}`);
   await shoot('nutrition-meals', `/food?date=${today}`, 'Protein');
+  await shoot('plan', `/plan?date=${today}`);
 
   // The coach: tap 🎯 and capture the drop-down window (the demo shows a sample note).
   await p.goto(base + `/workouts?date=${today}`, { waitUntil: 'networkidle' });
@@ -93,7 +94,7 @@ const monday = dayKey(-dow);
 
   // README screens at @2x (786x1704), the size the README tables use.
   const readme = { login: 'login', 'weight-top': 'weight', 'fitness-lifts': 'fitness', 'fitness-top': 'fitness-week',
-    'nutrition-top': 'nutrition', 'nutrition-meals': 'nutrition-meals', coach: 'coach' };
+    'nutrition-top': 'nutrition', 'nutrition-meals': 'nutrition-meals', coach: 'coach', plan: 'plan' };
   for (const [from, to] of Object.entries(readme)) {
     execFileSync('sips', ['-Z', '1704', `ph-${from}.png`, '--out', `../screens/${to}.png`], { stdio: 'ignore' });
   }

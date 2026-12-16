@@ -38,10 +38,10 @@
 
 Real screenshots from the live demo on an iPhone 15 Pro, in dark mode (the app follows the phone's light or dark setting).
 
-| Weight | Fitness | Coach | Nutrition |
+| Weight | Fitness | Coach and Plan | Nutrition |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screens/weight.png" width="200" alt="Weight tab: weigh-in status, start / current / target with a progress bar, a chart of weigh-ins and the projected goal date"> | <img src="docs/screens/fitness.png" width="200" alt="Fitness tab on a lifting day: two priority lifts with PRs and the day's exercises with today's logged sets"> | <img src="docs/screens/coach.png" width="200" alt="The Coach window dropped down from the Coach button: today's note with yesterday vs plan, the week so far, today's focus and thumbs up or down"> | <img src="docs/screens/nutrition.png" width="200" alt="Nutrition page: food streak, week strip, calorie ring and macro goals"> |
-| <img src="docs/screens/login.png" width="200" alt="Login: Continue with Google, Log in with password, and Try the demo"> | <img src="docs/screens/fitness-week.png" width="200" alt="Fitness tab: workout streak, the week calendar with each day's icon, the Lift / Cardio planner and the gym barcode"> | | <img src="docs/screens/nutrition-meals.png" width="200" alt="Nutrition page: macros, water tracker, Log food button and the day's meals"> |
+| <img src="docs/screens/login.png" width="200" alt="Login: Continue with Google, Log in with password, and Try the demo"> | <img src="docs/screens/fitness-week.png" width="200" alt="Fitness tab: workout streak, the week calendar with each day's icon, the Lift / Cardio planner and the gym barcode"> | <img src="docs/screens/plan.png" width="200" alt="Plan tab: the newest set of workout picks from the coach, each with its source, a link to the article, a summary and why it suits the week"> | <img src="docs/screens/nutrition-meals.png" width="200" alt="Nutrition page: macros, water tracker, Log food button and the day's meals"> |
 
 ## Progress: v1.0 → today
 

@@ -28,7 +28,7 @@ let PREPARE = """
   document.querySelectorAll('.splash').forEach((e) => e.remove());
   document.documentElement.classList.add('no-splash');
   const st = document.createElement('style');
-  st.textContent = '*,*::before,*::after{animation:none !important;transition:none !important} main{padding-top:calc(54px + 1.5rem) !important} nav{padding-bottom:30px !important;background:#fcfcfc !important} body::before{content:"";position:fixed;top:0;left:0;right:0;height:54px;background:#fcfcfc;z-index:60} [role=dialog]{padding-top:calc(54px + 1rem) !important}';
+  st.textContent = '*,*::before,*::after{animation:none !important;transition:none !important} main{padding-top:calc(54px + 1.5rem) !important} nav{padding-bottom:30px !important;background:var(--background) !important} body::before{content:"";position:fixed;top:0;left:0;right:0;height:54px;background:var(--background);z-index:60} [role=dialog]{padding-top:calc(54px + 1rem) !important}';
   document.head.appendChild(st);
   if (document.querySelector('[role=dialog]')) return 'already open';
   const b = document.querySelector('button[aria-label="Coach"]');

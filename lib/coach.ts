@@ -127,9 +127,10 @@ export const DEMO_PANEL: CoachPanelData = {
     forDate: "",
     feedback: null,
     note: {
-      headline: "🎯 Today: Push day. Bench: add 5 lb to set 1.",
-      yesterday: "Rest day as planned. Water 60 of 60 oz.",
-      week_so_far: "2 of 2 lift days done. Run 3 of 5 miles.",
+      // Fixed sample text that reads true whichever day a visitor opens the demo.
+      headline: "🎯 Today: follow the plan. Bench: add 5 lb to set 1.",
+      yesterday: "Done as planned. Water 60 of 60 oz.",
+      week_so_far: "Every planned day so far is done. Run 3 of 5 miles.",
       focuses: ["Bench: add 5 lb to set 1.", "Hit 160g protein."],
       safety: [],
     },
