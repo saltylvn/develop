@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""DEVELOP showcase images, light theme: one LinkedIn project image (4:3) and one GitHub social preview.
+"""DEVELOP showcase images, dark: the README hero (4:3) and the GitHub social preview.
 
-The layout system is the owner's Atlas showcase. DEVELOP shares Atlas's fonts and
-neutrals (wellness-tracker app/globals.css) and brings its own orange accent and app icon.
-Every number comes from the two repos, checked on 2026-11-18, or is labelled on the image as
-sample data.
+The layout is the one the owner approved (in the style of the Atlas showcase); the colors and
+fonts are the app's own dark theme (app/globals.css, app/fonts), and the phone shows a real
+dark-mode screenshot (docs/screens/coach.png). Every number comes from the two repos, checked
+on 2026-12-17, or is labelled on the image as sample data.
 
   python3 build.py            build both
   python3 build.py social     build the pages whose name contains "social"
@@ -13,7 +13,7 @@ import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-SNAP = os.path.join(HERE, "snap")  # the WebKit renderer: swiftc -O snap.swift -o snap
+RENDER = os.path.join(HERE, "render.cjs")  # Playwright (Chromium), at 2x
 PAGES = {}
 
 # `npx vitest run` on wellness-tracker main (44 files) and `uv run pytest -q` on raspberry-pi-5 main.
@@ -65,9 +65,9 @@ def kv(key, value):
 
 # ------------------------------------------------------------------ 1. LinkedIn project image (1600 x 1200)
 
-# A real screenshot of the live app in its light theme: the Coach window in the demo account, taken by
-# ./capture (capture.swift) at iPhone size. Run `./capture shots/coach-light.png` to refresh it.
-PHONE = '<div class="phone"><div class="island"></div><div class="screen"><img src="shots/coach-light.png" alt=""></div></div>'
+# A real screenshot of the live app in dark mode: the Coach window in the demo account, taken by
+# ../../capture.cjs at iPhone size (it writes docs/screens/coach.png).
+PHONE = '<div class="phone"><div class="island"></div><div class="screen"><img src="../../../screens/coach.png" alt=""></div></div>'
 
 # (title, what happens there, style). In order: this is the agent's run, start to finish.
 STEPS = [
@@ -119,8 +119,8 @@ page("develop-project", "li", f"""{top()}
 .top .path{font-size:20px}
 /* The phone is sized to the screenshot's own shape (393 x 852) at this row's height, so almost nothing is cropped. */
 .phonecol{width:304px;flex:none;align-items:center}
-.phone{width:304px;flex:1;min-height:0;border-radius:50px;background:#161616;padding:9px;position:relative;box-shadow:0 22px 44px -26px rgba(0,0,0,.5)}
-.island{position:absolute;top:19px;left:50%;transform:translateX(-50%);width:84px;height:24px;border-radius:13px;background:#161616;z-index:3}
+.phone{width:304px;flex:1;min-height:0;border-radius:50px;background:#111112;padding:9px;position:relative;box-shadow:0 0 0 1.5px var(--line-strong),0 22px 44px -26px rgba(0,0,0,.7)}
+.island{position:absolute;top:19px;left:50%;transform:translateX(-50%);width:84px;height:24px;border-radius:13px;background:#000;z-index:3}
 .screen{height:100%;border-radius:42px;overflow:hidden;background:var(--canvas)}
 .screen img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .cap{font-size:15px;color:var(--ink-3);margin-top:13px;flex:none}
@@ -181,7 +181,7 @@ h1{font-size:56px;margin-top:38px;letter-spacing:-0.025em}
 .box.model{border-style:dashed;border-color:color-mix(in oklab,var(--c-purple) 55%,transparent);background:color-mix(in oklab,var(--c-purple) 6%,var(--surface))}
 .box.dash{border-style:dashed}
 .box.app{border-color:var(--brand-border);background:var(--brand-soft)}
-.stem{height:22px;width:0;border-left:2px solid #c9c9c9;margin:0 auto;flex:none}
+.stem{height:22px;width:0;border-left:2px solid var(--line-strong);margin:0 auto;flex:none}
 """)
 
 
@@ -195,5 +195,5 @@ if __name__ == "__main__":
         out = os.path.join(ROOT, "linkedin" if kind == "li" else "github")
         open(src, "w").write(html)
         os.makedirs(out, exist_ok=True)
-        r = subprocess.run([SNAP, src, os.path.join(out, f"{name}.png"), str(w), str(h)], capture_output=True, text=True)
+        r = subprocess.run(["node", RENDER, src, os.path.join(out, f"{name}.png"), str(w), str(h)], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr.strip())

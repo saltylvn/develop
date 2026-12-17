@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/saltylvn/develop-wellness-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/saltylvn/develop-wellness-tracker/actions/workflows/ci.yml)
 
-![DEVELOP: the Coach window in the live demo on an iPhone, the coach agent's run from Postgres to the Raspberry Pi, Gemini, a checker and the Coach window, a plain-text summary of how it is built (food logging, speed, database access, link safety, evals), and four numbers: 421 app tests plus 89 on the agent, 18/18 tables with row-level security, about 2 s per photo estimate and $0 a month to run the coach](docs/linkedin/DEVELOP-project-light-4x3.png)
+![DEVELOP, in the app's own dark theme: the Coach window in the live demo on an iPhone, the coach agent's run from Postgres to the Raspberry Pi, Gemini, a checker and the Coach window, a plain-text summary of how it is built (food logging, speed, database access, link safety, evals), and four numbers: 434 app tests plus 89 on the agent, 18/18 tables with row-level security, about 2 s per photo estimate and $0 a month to run the coach](docs/linkedin/DEVELOP-project-4x3.png)
 
 ## At a glance
 
