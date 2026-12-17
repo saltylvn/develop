@@ -29,9 +29,9 @@ Security
 • Food photos are resized in the browser and never stored
 
 Automation & quality
-• CI on every pull request: dependency audit, lint, type-check and 302 unit tests
+• CI on every pull request: dependency audit, lint, type-check and 434 automated tests
 • A Vercel preview deploy for every PR, and a protected main branch
-• Dependabot updates, GitHub Actions pinned to commit SHAs, and 26 versioned SQL migrations
+• Dependabot updates, GitHub Actions pinned to commit SHAs, and 34 versioned SQL migrations
 • A self-resetting demo account, so anyone can explore real sample data
 
 I built it with Claude Code as my AI pair programmer, while owning the architecture, security model and product decisions myself.
@@ -59,7 +59,7 @@ Features
 
 Architecture
 • Next.js 16 App Router on Vercel: Server Components for reads, Server Actions for validated writes, and a request proxy for per-request security headers
-• Supabase Postgres with Row-Level Security on all 15 tables, triggers and SECURITY DEFINER functions, and 26 versioned SQL migrations
+• Supabase Postgres with Row-Level Security on all 18 tables, triggers and SECURITY DEFINER functions, and 34 versioned SQL migrations
 • Google Gemini (text + vision), server-side only, with hedged model racing and schema-validated JSON output
 
 Security
@@ -68,7 +68,7 @@ Security
 • Per-user AI rate limits and an account cap, enforced atomically with Postgres advisory locks
 
 Engineering practices
-• GitHub Actions CI on every PR (npm audit, ESLint, TypeScript, 302 Vitest tests), Vercel preview deploys and a protected main branch
+• GitHub Actions CI on every PR (npm audit, ESLint, TypeScript, 434 Vitest tests), Vercel preview deploys and a protected main branch
 • Dependabot and SHA-pinned Actions; a self-resetting demo account for recruiters
 
 Built with Claude Code as an AI pair programmer.
@@ -81,7 +81,7 @@ Built with Claude Code as an AI pair programmer.
 
 ## 3. Short description (for a resume or portfolio card)
 
-DEVELOP: an AI-powered wellness tracker PWA (Next.js 16, TypeScript, Supabase, Gemini). It covers weight, workout and nutrition tracking, with photo-to-macros AI estimates. Row-Level Security on every table, nonce-based CSP, invite-only auth, per-user AI rate limiting, and CI with 302 unit tests and preview deploys. Live demo: wellness-tracker-virid.vercel.app
+DEVELOP: an AI-powered wellness tracker PWA (Next.js 16, TypeScript, Supabase, Gemini). It covers weight, workout and nutrition tracking, with photo-to-macros AI estimates. Row-Level Security on every table, nonce-based CSP, invite-only auth, per-user AI rate limiting, and CI with 434 automated tests and preview deploys. Live demo: wellness-tracker-virid.vercel.app
 
 ---
 

@@ -102,7 +102,7 @@ slides["05-architecture"] = page("p", f'''
   </div>
   {arrow_d}
   <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:14px">
-    {box("Supabase", "Postgres · 18 tables · Row-Level Security on all · triggers & SECURITY DEFINER functions · 32 versioned SQL migrations<br>Auth · Google OAuth (PKCE) + username/password · invite-only", accent=True)}
+    {box("Supabase", "Postgres · 18 tables · Row-Level Security on all · triggers & SECURITY DEFINER functions · 34 versioned SQL migrations<br>Auth · Google OAuth (PKCE) + username/password · invite-only", accent=True)}
     {box("Google Gemini", "Text + vision models, free tier · called only from the server")}
   </div>
 </div>
@@ -133,14 +133,14 @@ slides["06-security"] = page("p", f'''
 </div>''', n=6)
 
 # 7. Automation & quality
-steps = ["Pull request","npm ci","npm audit","ESLint","tsc --noEmit","Vitest · 397 tests","Vercel preview","Merge → prod"]
+steps = ["Pull request","npm ci","npm audit","ESLint","tsc --noEmit","Vitest · 434 tests","Vercel preview","Merge → prod"]
 flow = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">' + "".join(
   f'<div class="card" style="padding:22px 16px;text-align:center"><div class="mono" style="font-size:16px;color:var(--accent)">{i+1:02d}</div><div style="font:700 21px/1.25 Inter;margin-top:8px">{s}</div></div>' for i,s in enumerate(steps)) + '</div>'
 auto = [
  ("CI on every PR (~30 s)", "Lint, type-check, unit tests and a dependency audit must pass; main is protected and force-push is blocked."),
  ("Preview deploys", "Vercel builds every PR to its own URL before anything reaches production."),
  ("Dependabot", "Weekly grouped updates for packages and GitHub Actions; security fixes open immediately."),
- ("Schema as code", "32 versioned SQL migrations; new columns are read defensively so the app never breaks mid-rollout."),
+ ("Schema as code", "34 versioned SQL migrations; new columns are read defensively so the app never breaks mid-rollout."),
  ("Self-healing demo", "A Postgres function rebuilds the recruiter demo around each visitor's date, at most hourly."),
  ("Integrations", "Gemini AI · Google OAuth · SMS invite deep links · barcode decode/encode · installable PWA."),
 ]
@@ -166,7 +166,7 @@ slides["08-stack"] = page("p", f'''
   {"".join(f'<div class="card" style="padding:24px"><div class="mono" style="font-size:16px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em">{g}</div><div style="margin-top:14px;display:grid;gap:10px">' + "".join(f'<div style="font:600 21px/1.25 Inter">{x}</div>' for x in xs) + '</div></div>' for g,xs in groups)}
 </div>
 <div style="margin-top:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
-  {"".join(f'<div class="card" style="padding:18px;text-align:center"><div style="font:800 40px/1 Inter Display;color:var(--accent)">{v}</div><div style="font:500 16px/1.3 Inter;color:var(--muted);margin-top:8px">{k}</div></div>' for v,k in [("397","unit tests"),("18","Postgres tables"),("32","SQL migrations"),("3","tabs, 1 PWA")])}
+  {"".join(f'<div class="card" style="padding:18px;text-align:center"><div style="font:800 40px/1 Inter Display;color:var(--accent)">{v}</div><div style="font:500 16px/1.3 Inter;color:var(--muted);margin-top:8px">{k}</div></div>' for v,k in [("434","unit tests"),("18","Postgres tables"),("34","SQL migrations"),("3","tabs, 1 PWA")])}
 </div>
 <div class="card" style="margin-top:26px;padding:28px 30px;background:var(--card-2);display:flex;justify-content:space-between;align-items:center;gap:20px">
   <div><div style="font:800 32px/1.1 Inter Display">Try the live demo</div><div style="font:400 19px/1.4 Inter;color:var(--muted);margin-top:8px">No sign-up: tap <b style="color:var(--ink)">“Try the demo”</b> for a full sample account.</div></div>
@@ -194,10 +194,10 @@ slides["project-cover"] = page("l", f'''
 GH = '<svg width="{w}" height="{w}" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
 def gh(w): return GH.replace("{w}", str(w))
 
-STATS = [("397","automated tests"),("18/18","tables with row-level security"),("~2 s","AI photo estimates"),("6 am","daily AI coach note")]
+STATS = [("434","automated tests"),("18/18","tables with row-level security"),("~2 s","AI photo estimates"),("6 am","daily AI coach note")]
 STACK = [
     ("frontend",       "Next.js 16 · React 19 · TypeScript<br>Tailwind v4 · Server Actions · PWA"),
-    ("backend & data", "Supabase Postgres · Auth<br>Row-Level Security · 32 migrations"),
+    ("backend & data", "Supabase Postgres · Auth<br>Row-Level Security · 34 migrations"),
     ("ai",             "Google Gemini · text + vision<br>schema-checked · hedged racing"),
     ("ai agent",       "Raspberry Pi 5 · Python · systemd<br>evals · least-privilege SQL roles"),
     ("security",       "Nonce CSP · invite-only auth<br>rate limits · hardened host"),
@@ -213,7 +213,7 @@ slides["cover-4x3"] = page("w grid-bg", f'''
       <span style="display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 11px;font:700 13px/1 Inter;letter-spacing:.02em"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent)"></span>Live · in daily use</span>
     </div>
     <div class="h1" style="margin-top:16px;font-size:84px;letter-spacing:.06em">DEVELOP</div>
-    <div style="margin-top:8px;font:700 28px/1.1 'Inter Tight','Inter';letter-spacing:.01em;color:var(--accent)">Wellness Tracker</div>
+    <div style="margin-top:8px;font:700 28px/1.1 'Inter Display','Inter';letter-spacing:.01em;color:var(--accent)">Wellness Tracker</div>
     <div class="lede" style="margin-top:16px;font-size:23px;max-width:500px">An iPhone-first tracker for <b style="color:var(--ink)">weight</b>, <b style="color:var(--ink)">workouts</b> and <b style="color:var(--ink)">nutrition</b>, with AI photo estimates and a <b style="color:var(--ink)">daily AI coach</b> running on a Raspberry Pi.</div>
     <div class="pill" style="margin-top:28px;font:600 15px/1 'JetBrains Mono';padding:15px 18px;white-space:nowrap">Live demo · {URL}</div>
     <div style="margin-top:12px;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#111;border-radius:999px;padding:13px 20px;font:600 16px/1 'JetBrains Mono';white-space:nowrap">{gh(20)}github.com/saltylvn/develop-wellness-tracker</div>
@@ -225,7 +225,7 @@ slides["cover-4x3"] = page("w grid-bg", f'''
   </div>
 </div>
 <div style="position:absolute;left:64px;right:64px;bottom:252px;display:grid;grid-template-columns:1fr 1.55fr 1.15fr 1.25fr;gap:12px">
-  {"".join(f'<div style="display:flex;align-items:baseline;gap:9px;justify-content:center;border-top:1.5px dashed var(--line-strong);padding-top:16px"><span style="font:800 32px/1 \'Inter Tight\',\'Inter\';color:var(--accent);white-space:nowrap">{v}</span><span class="mono" style="font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap">{k}</span></div>' for v,k in STATS)}
+  {"".join(f'<div style="display:flex;align-items:baseline;gap:9px;justify-content:center;border-top:1.5px dashed var(--line-strong);padding-top:16px"><span style="font:800 32px/1 \'Inter Display\',\'Inter\';color:var(--accent);white-space:nowrap">{v}</span><span class="mono" style="font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap">{k}</span></div>' for v,k in STATS)}
 </div>
 <div style="position:absolute;left:64px;right:64px;bottom:42px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
   {"".join(f'<div class="card" style="padding:14px 16px;border-radius:16px"><div class="mono" style="font-size:13px;color:var(--accent)">// {g}</div><div class="mono" style="font-size:12.5px;line-height:1.65;font-weight:500;margin-top:7px;color:var(--ink)">{x}</div></div>' for g,x in STACK)}
@@ -240,7 +240,7 @@ slides["social-preview"] = page("sp grid-bg", f'''
       <span style="display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:5px 10px;font:700 12px/1 Inter"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent)"></span>live · AI coach</span>
     </div>
     <div class="h1" style="margin-top:14px;font-size:92px;letter-spacing:.06em">DEVELOP</div>
-    <div style="margin-top:6px;font:700 30px/1.1 'Inter Tight','Inter';color:var(--accent)">Wellness Tracker</div>
+    <div style="margin-top:6px;font:700 30px/1.1 'Inter Display','Inter';color:var(--accent)">Wellness Tracker</div>
     <div class="lede" style="margin-top:14px;font-size:21px;max-width:540px">Weight, workouts and nutrition on iPhone, with AI photo estimates and a daily coach on a Raspberry Pi.</div>
     <div class="mono" style="margin-top:20px;font-size:14.5px;font-weight:500;color:var(--muted)">Next.js · TypeScript · Supabase · Gemini · Python · Vercel</div>
     <div style="margin-top:20px;display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:#111;border-radius:999px;padding:12px 18px;font:600 15px/1 'JetBrains Mono';white-space:nowrap">{gh(17)}github.com/saltylvn/develop-wellness-tracker</div>
@@ -268,7 +268,7 @@ slides["project-architecture"] = page("a grid-bg", f'''
   {arr}
   <div style="display:grid;gap:9px">{lbox("proxy.ts","Nonce CSP · session refresh")}{lbox("RSC pages + Server Actions","Parallel reads · validated writes")}{lbox("/api/estimate-food","Rate limit → Gemini → validate")}</div>
   {arr}
-  <div style="display:grid;gap:9px">{lbox("Supabase Postgres","18 tables · RLS on all · 32 migrations",True)}{lbox("Supabase Auth","Google OAuth (PKCE) · password · invites",True)}{lbox("Google Gemini","Hedged text + vision models")}</div>
+  <div style="display:grid;gap:9px">{lbox("Supabase Postgres","18 tables · RLS on all · 34 migrations",True)}{lbox("Supabase Auth","Google OAuth (PKCE) · password · invites",True)}{lbox("Google Gemini","Hedged text + vision models")}</div>
 </div>
 <div style="margin-top:22px;border-top:1.5px dashed var(--line-strong);padding-top:18px">{lane("the coach agent · runs at home")}</div>
 <div style="display:grid;grid-template-columns:1fr 26px 1.2fr 26px 1.25fr;gap:10px;align-items:center">
@@ -278,7 +278,7 @@ slides["project-architecture"] = page("a grid-bg", f'''
   {arr}
   <div style="display:grid;gap:9px">{lbox("coach_reader / coach_writer","One function each · no table access",True)}</div>
 </div>
-<div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">{"".join(f'<span class="chip" style="font-size:13.5px;padding:7px 12px"><span class="dot" style="width:7px;height:7px"></span>{t}</span>' for t in ["CI: audit · lint · tsc · 397 tests","Pi: pytest · mypy --strict · pip-audit","Vercel preview per PR","Protected main","Coach button on every tab"])}</div>''')
+<div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">{"".join(f'<span class="chip" style="font-size:13.5px;padding:7px 12px"><span class="dot" style="width:7px;height:7px"></span>{t}</span>' for t in ["CI: audit · lint · tsc · 434 tests","Pi: pytest · mypy --strict · pip-audit","Vercel preview per PR","Protected main","Coach button on every tab"])}</div>''')
 
 for name, html in slides.items():
     open(f"{name}.html","w").write(html)
