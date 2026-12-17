@@ -20,6 +20,8 @@ PAGES = {}
 APP_TESTS, AGENT_TESTS = 434, 89
 # Distinct tables created by the 34 migrations: 16 in public, 2 in coach. Row-level security is on for each.
 TABLES = 18
+# Merged pull requests on develop-wellness-tracker (GitHub search: is:pr is:merged), counted 2026-12-17.
+MERGED_PRS = 124
 STACK = "Next.js, TypeScript, Supabase Postgres, Gemini, Python, Raspberry Pi 5"
 
 ICON = {
@@ -86,6 +88,7 @@ SPEC = [
     kv("access", "the agent holds two database logins, one function each"),
     kv("links", "7 allowlisted publishers, the model never writes a URL"),
     kv("evals", "6 scenarios, one a prompt injection, 50% to 100% first try"),
+    kv("built", f'with <span class="ai">Claude Code</span> and a versioned CLAUDE.md, {MERGED_PRS} merged PRs'),
 ]
 STATS = [
     (str(APP_TESTS), f"app tests, and {AGENT_TESTS} more on the agent"),
@@ -105,7 +108,7 @@ page("develop-project", "li", f"""{top()}
       <div class="steps">{ARROW.join(f'<div class="st {c}"><p>{t}</p><span>{s}</span></div>' for t, s, c in STEPS)}</div>
       <p class="fine mono">6:00 am Mon-Sat · weekly review Sunday · workout picks Wed + Sun · one retry, then a note written by code</p>
     </div>
-    {plain("how it is built", "plain text", SPEC, size=21, lh=37, style="flex:1;min-height:0")}
+    {plain("how it is built", "plain text", SPEC, size=21, lh=35, style="flex:1;min-height:0")}
     <div class="card strip">{"".join(f'<div class="stat"><b>{n}</b><span>{t}</span></div>' for n, t in STATS)}</div>
   </div>
 </div>
@@ -151,7 +154,8 @@ page("develop-social-preview", "gh", f"""
     <div class="brand">{MARK}<span class="wm">DEVELOP</span><span class="pill sm" style="--pc:var(--c-green);margin-left:8px"><i class="dot"></i>Live demo, no sign-up</span></div>
     <h1>A wellness tracker,<br>with an AI coach on<br>a Raspberry Pi.</h1>
     <pre class="facts"><span class="k">quality:</span> {APP_TESTS} + {AGENT_TESTS} tests, row-level security on {TABLES} tables
-<span class="k">stack:</span>   Next.js, TypeScript, Supabase, Gemini, Python</pre>
+<span class="k">stack:</span>   Next.js, TypeScript, Supabase, Gemini, Python
+<span class="k">built:</span>   with <span class="ai">Claude Code</span>, {MERGED_PRS} merged PRs, CI on main</pre>
     <div class="who"><em>Tyler Clark</em><span class="mono">github.com/saltylvn</span></div>
   </div>
   <div class="card mini">
@@ -168,20 +172,21 @@ page("develop-social-preview", "gh", f"""
 .sheet{padding:54px 60px 50px;background:radial-gradient(70% 70% at 100% 0%, var(--glow), transparent 62%)}
 .mark{--s:44px}
 .wm{font-size:30px;letter-spacing:0.01em}
-h1{font-size:56px;margin-top:38px;letter-spacing:-0.025em}
-.facts{font:400 18.5px/31px var(--mono);color:var(--ink-2);margin-top:28px}
+h1{font-size:56px;margin-top:34px;letter-spacing:-0.025em}
+.facts{font:400 18.5px/31px var(--mono);color:var(--ink-2);margin-top:26px}
 .who{margin-top:auto;display:flex;align-items:baseline;gap:16px;font-size:22px}
 .who em{font-weight:500}
 .who .mono{font-size:18px;color:var(--ink-3)}
-.mini{width:436px;flex:none;padding:24px;display:flex;flex-direction:column;justify-content:center}
-.box{border:1.5px solid var(--line-strong);border-radius:11px;padding:12px 16px;background:var(--surface);flex:none;min-width:0}
+.mini{width:436px;flex:none;padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.box{border:1.5px solid var(--line-strong);border-radius:11px;padding:16px 18px 17px;background:var(--surface);flex:none;min-width:0}
 .mini .row .box{flex:1}
 .box p{font-size:20px;font-weight:450;white-space:nowrap}
 .box span{display:block;font:400 14.5px var(--mono);color:var(--ink-3);margin-top:2px;white-space:nowrap}
-.box.model{border-style:dashed;border-color:color-mix(in oklab,var(--c-purple) 55%,transparent);background:color-mix(in oklab,var(--c-purple) 6%,var(--surface))}
+.box.model{border-style:dashed;border-color:color-mix(in oklab,var(--c-purple) 60%,transparent);background:color-mix(in oklab,var(--c-purple) 10%,var(--surface))}
+.box.model p{color:var(--c-purple)}
 .box.dash{border-style:dashed}
 .box.app{border-color:var(--brand-border);background:var(--brand-soft)}
-.stem{height:22px;width:0;border-left:2px solid var(--line-strong);margin:0 auto;flex:none}
+.stem{flex:1;min-height:14px;width:0;border-left:2px solid var(--line-strong);margin:0 auto}
 """)
 
 
