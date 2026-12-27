@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import manifest from "../app/manifest";
 import { ICON_VERSION } from "./iconVersion";
@@ -27,5 +29,26 @@ describe("web app manifest icons", () => {
 
   it("versions every icon so phones fetch a fresh copy", () => {
     for (const icon of icons) expect(icon.src).toContain(`?v=${ICON_VERSION}`);
+  });
+});
+
+// The red, green and blue of a PNG's top-left pixel (the icon's background). The first
+// pixel of the first row is stored as is, so no image library is needed to read it.
+function cornerColor(file: string): number[] {
+  const png = readFileSync(file);
+  const data: Buffer[] = [];
+  for (let at = 8; at < png.length; ) {
+    const length = png.readUInt32BE(at);
+    if (png.toString("latin1", at + 4, at + 8) === "IDAT") data.push(png.subarray(at + 8, at + 8 + length));
+    at += length + 12;
+  }
+  return [...inflateSync(Buffer.concat(data)).subarray(1, 4)]; // byte 0 is the row's filter type
+}
+
+// In dark mode an iPhone turns a white icon background black but leaves the line alone,
+// so the background has to be black already for the line to stay visible.
+describe("icon files", () => {
+  it.each(["apple-touch-icon", "apple-touch-icon-precomposed", "icon-192", "icon-512"])("%s has a black background", (name) => {
+    expect(cornerColor(`public/${name}.png`)).toEqual([0, 0, 0]);
   });
 });
