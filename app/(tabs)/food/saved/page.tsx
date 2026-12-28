@@ -24,9 +24,9 @@ export default async function SavedFoodsPage({
   const foods = (data ?? []) as SavedFood[];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Saved foods</h1>
+        <h1 className="text-2xl font-semibold">Saved foods</h1>
         <p className="text-sm text-muted">Tap one to log it for {formatFullDate(date)}.</p>
       </div>
 

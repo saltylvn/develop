@@ -3,10 +3,13 @@ import {
   dayTitle,
   editableDayName,
   isBlankWeek,
+  kindWord,
   parseDayName,
-  parseWeekKinds,
+  parseWeekPlan,
   titleAfterChange,
-  toggleDay,
+  toggleCardio,
+  toggleLift,
+  type DayPlan,
 } from "./weekSetup";
 
 describe("dayTitle", () => {
@@ -63,45 +66,87 @@ describe("isBlankWeek", () => {
   });
 });
 
-describe("parseWeekKinds", () => {
-  const good = { 1: "lift", 2: "cardio", 3: "lift", 4: "cardio", 5: "lift", 6: "cardio", 7: "rest" };
+describe("parseWeekPlan", () => {
+  const day = (kind: string, cardio: string | null = null) => ({ kind, cardio });
+  const good = {
+    1: day("lift"),
+    2: day("cardio", "cycle"),
+    3: day("lift"),
+    4: day("both", "run"),
+    5: day("lift"),
+    6: day("cardio", "swim"),
+    7: day("rest"),
+  };
 
-  it("reads Monday to Sunday, and Sunday can be planned like any day", () => {
-    const week = parseWeekKinds(good);
-    expect(week?.get(1)).toBe("lift");
-    expect(week?.get(6)).toBe("cardio");
-    expect(week?.get(7)).toBe("rest");
-    expect(parseWeekKinds({ ...good, 7: "lift" })?.get(7)).toBe("lift");
+  it("reads Monday to Sunday with each cardio day's choice", () => {
+    const week = parseWeekPlan(good);
+    expect(week?.get(1)).toEqual({ kind: "lift", cardio: null });
+    expect(week?.get(2)).toEqual({ kind: "cardio", cardio: "cycle" });
+    expect(week?.get(4)).toEqual({ kind: "both", cardio: "run" });
+    expect(week?.get(7)).toEqual({ kind: "rest", cardio: null });
   });
 
-  it("rejects missing days or unknown kinds", () => {
-    expect(parseWeekKinds({ ...good, 6: undefined })).toBeNull();
-    expect(parseWeekKinds({ ...good, 7: undefined })).toBeNull(); // Sunday must be sent too
-    expect(parseWeekKinds({ ...good, 3: "yoga" })).toBeNull();
-    expect(parseWeekKinds(null)).toBeNull();
-    expect(parseWeekKinds(["lift"])).toBeNull();
+  it("allows a cardio day with no choice yet, and drops a choice from a day without cardio", () => {
+    expect(parseWeekPlan({ ...good, 2: day("cardio") })?.get(2)).toEqual({ kind: "cardio", cardio: null });
+    expect(parseWeekPlan({ ...good, 1: day("lift", "run") })?.get(1)).toEqual({ kind: "lift", cardio: null });
+  });
+
+  it("rejects missing days, unknown kinds and unknown cardio", () => {
+    expect(parseWeekPlan({ ...good, 6: undefined })).toBeNull();
+    expect(parseWeekPlan({ ...good, 7: undefined })).toBeNull(); // Sunday must be sent too
+    expect(parseWeekPlan({ ...good, 3: day("yoga") })).toBeNull();
+    expect(parseWeekPlan({ ...good, 2: day("cardio", "walk") })).toBeNull(); // walks are for rest days
+    expect(parseWeekPlan({ ...good, 2: "cardio" })).toBeNull();
+    expect(parseWeekPlan(null)).toBeNull();
+    expect(parseWeekPlan([day("lift")])).toBeNull();
   });
 });
 
-describe("toggleDay", () => {
-  const week = ["lift", "cardio", "rest"] as const;
-
-  it("turns a rest day on in either row", () => {
-    expect(toggleDay([...week], 2, "lift")).toEqual(["lift", "cardio", "lift"]);
-    expect(toggleDay([...week], 2, "cardio")).toEqual(["lift", "cardio", "cardio"]);
+describe("kindWord", () => {
+  it("names a cardio day by its cardio when one is chosen", () => {
+    expect(kindWord("cardio", "cycle")).toBe("cycle");
+    expect(kindWord("cardio", null)).toBe("cardio");
+    expect(kindWord("cardio", "walk")).toBe("cardio");
   });
 
-  it("turning on the other row makes a day both", () => {
-    expect(toggleDay([...week], 0, "cardio")).toEqual(["both", "cardio", "rest"]);
-    expect(toggleDay([...week], 1, "lift")).toEqual(["lift", "both", "rest"]);
+  it("uses the kind for the rest", () => {
+    expect(kindWord("lift", "run")).toBe("lift");
+    expect(kindWord("both", "run")).toBe("both");
+    expect(kindWord("rest", null)).toBe("rest");
+  });
+});
+
+describe("toggleLift and toggleCardio", () => {
+  const lift: DayPlan = { kind: "lift", cardio: null };
+  const cycle: DayPlan = { kind: "cardio", cardio: "cycle" };
+  const rest: DayPlan = { kind: "rest", cardio: null };
+
+  it("turns a rest day on in any row", () => {
+    expect(toggleLift([rest], 0)).toEqual([lift]);
+    expect(toggleCardio([rest], 0, "run")).toEqual([{ kind: "cardio", cardio: "run" }]);
   });
 
-  it("turning one row off leaves the other", () => {
-    expect(toggleDay(["both"], 0, "lift")).toEqual(["cardio"]);
-    expect(toggleDay(["both"], 0, "cardio")).toEqual(["lift"]);
+  it("adding the other kind makes a day both, and keeps its cardio", () => {
+    expect(toggleCardio([lift], 0, "swim")).toEqual([{ kind: "both", cardio: "swim" }]);
+    expect(toggleLift([cycle], 0)).toEqual([{ kind: "both", cardio: "cycle" }]);
   });
 
-  it("turns a day that's on in one row only off (rest)", () => {
-    expect(toggleDay([...week], 0, "lift")).toEqual(["rest", "cardio", "rest"]);
+  it("a day has one cardio: tapping another row switches to it", () => {
+    expect(toggleCardio([cycle], 0, "run")).toEqual([{ kind: "cardio", cardio: "run" }]);
+    expect(toggleCardio([{ kind: "both", cardio: "cycle" }], 0, "swim")).toEqual([{ kind: "both", cardio: "swim" }]);
+  });
+
+  it("tapping the cardio that's on turns cardio off and leaves lifting", () => {
+    expect(toggleCardio([cycle], 0, "cycle")).toEqual([rest]);
+    expect(toggleCardio([{ kind: "both", cardio: "run" }], 0, "run")).toEqual([lift]);
+    expect(toggleLift([{ kind: "both", cardio: "run" }], 0)).toEqual([{ kind: "cardio", cardio: "run" }]);
+  });
+
+  it("a cardio day with no choice yet takes the row you tap", () => {
+    expect(toggleCardio([{ kind: "cardio", cardio: null }], 0, "cycle")).toEqual([cycle]);
+  });
+
+  it("only changes the day you tapped", () => {
+    expect(toggleLift([lift, cycle, rest], 2)).toEqual([lift, cycle, lift]);
   });
 });

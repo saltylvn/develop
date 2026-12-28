@@ -7,7 +7,7 @@ import { setPlannedCardioDone } from "@/app/(tabs)/workouts/cardio-actions";
 import { formatCardioPlan, type CardioPlan } from "@/lib/cardioPlan";
 
 // The day's planned cardio, set ahead of time on Edit plan, with a "Completed" box. Ticking it
-// logs the planned run, ride or swim for this day (so it counts toward your streak, the orange
+// logs the planned run, ride or swim for this day (so it gets its ring on the calendar, the
 // ring and the weekly goals); unticking removes it. No plan yet: a link to plan one.
 export default function PlannedCardio({
   date,
@@ -66,7 +66,7 @@ export default function PlannedCardio({
             checked={checked}
             disabled={pending}
             onChange={(event) => toggle(event.target.checked)}
-            className="h-6 w-6 accent-[var(--accent-3)]"
+            className="h-6 w-6 accent-[var(--accent)]"
           />
         </label>
       </div>

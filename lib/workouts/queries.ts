@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CardioLogRow } from "../cardio";
 import { weeklyTotals, type WeeklyGoals } from "../cardioGoals";
-import { addDays, isoWeekday, weekDays } from "../dates";
+import { isoWeekday, weekDays } from "../dates";
 import { planFromRow, type CardioPlan } from "../cardioPlan";
 import {
   EMPTY_PANEL,
@@ -306,7 +306,7 @@ export async function loadCoachPlans(supabase: SupabaseClient, today: string): P
 
 export type FitnessPageData = {
   days: WorkoutDay[]; // your weekly plan
-  doneDates: string[]; // every day you logged a workout or cardio (streak and orange rings)
+  doneDates: string[]; // the days you logged a workout or cardio, from this week's Monday on (the calendar's rings)
   today: WorkoutDay | undefined; // the plan for this date's weekday
   lift: LiftDayData | null;
   cardio: CardioDayData | null;
@@ -328,7 +328,7 @@ export async function loadFitnessPage(supabase: SupabaseClient, userId: string, 
   const weekday = isoWeekday(date);
   const [days, doneDates, planExercises, sunshine, gymBarcode, dayPlans, priority] = await Promise.all([
     loadWorkoutDays(supabase, userId),
-    loadDoneDates(supabase, addDays(date, -400)),
+    loadDoneDates(supabase, weekDays(date)[0]), // only the week on screen needs its rings
     loadPlanExercises(supabase, weekday),
     loadSunshine(supabase, userId, date),
     loadGymBarcode(supabase, userId),

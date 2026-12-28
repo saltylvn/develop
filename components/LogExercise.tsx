@@ -89,7 +89,7 @@ export default function LogExercise({
     });
   }
 
-  // Today's sets are orange with a black "+" between them: "✓ Today: 135 × 10 + 135 × 9".
+  // Today's sets are sand with a black "+" between them: "✓ Today: 135 × 10 + 135 × 9".
   const summary = todaySets.length ? (
     <>
       ✓ Today:{" "}

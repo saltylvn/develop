@@ -3,20 +3,22 @@
 import Link from "next/link";
 import { formatDayNumber, formatFullDate, formatWeekdayShort } from "@/lib/dates";
 import type { DayKind } from "@/lib/workouts/defaults";
-import { KIND_ICON, KIND_NAME } from "@/lib/workouts/weekSetup";
+import { KIND_NAME, kindWord } from "@/lib/workouts/weekSetup";
 import { useToday } from "@/components/useToday";
 
 export type WorkoutStripDay = {
   dateKey: string;
   kind: DayKind | null; // what the plan says for that weekday
+  cardio?: string | null; // on a cardio day: cycle, run or swim, if chosen
   done: boolean; // you logged a workout or cardio that day
 };
 
-// The week at a glance: day name, date number, and what kind of day it is.
-// An orange ring around the number means you logged a workout or cardio that day (on the
+// The week at a glance: day name, date number, and what kind of day it is (a small plain-text
+// word: lift, cycle, run, swim, both or rest).
+// A sand ring around the number means you logged a workout or cardio that day (on the
 // Weight tab, that you weighed in; there the kind is left empty).
 // Days before today are dimmed (logged or not), so the days ahead stand out.
-// Tap a day to see its plan. The selected day is highlighted.
+// Tap a day to see its plan. The day you're on is a filled coral circle.
 // "use client" because "today" comes from the phone's clock; the server can't know it.
 export default function WorkoutWeekStrip({
   days,
@@ -31,6 +33,7 @@ export default function WorkoutWeekStrip({
 }) {
   // null while the page is first drawn on the server; nothing is dimmed until the phone says what day it is.
   const today = useToday();
+  const showKinds = days.some((day) => day.kind !== null);
 
   return (
     <nav aria-label="Week" className="flex gap-1">
@@ -46,28 +49,25 @@ export default function WorkoutWeekStrip({
             href={`${basePath}?date=${day.dateKey}`}
             aria-current={isSelected ? "date" : undefined}
             aria-label={label}
-            className={`flex min-h-20 flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-1.5 active:opacity-70 ${
-              isSelected ? "bg-card" : ""
-            }`}
+            className="flex flex-1 flex-col items-center justify-center gap-1 py-2.5 active:opacity-70"
           >
             <span className={`flex flex-col items-center gap-1 ${isPast ? "opacity-40" : ""}`}>
-              <span className={`text-xs ${isSelected ? "font-semibold text-foreground" : "text-muted"}`}>
+              <span className={`font-mono text-[11px] uppercase ${isSelected ? "font-medium text-foreground" : "text-muted"}`}>
                 {formatWeekdayShort(day.dateKey)}
               </span>
               <span
-                className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-base ${
-                  day.done ? "border-accent" : "border-transparent"
-                } ${isSelected ? "font-bold" : "font-medium"}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-medium ${day.done ? "border-accent" : "border-transparent"} ${
+                  isSelected ? "bg-now text-on-now" : ""
+                }`}
               >
                 {formatDayNumber(day.dateKey)}
               </span>
-              {/* A day with both shows both icons, a little smaller so they fit. */}
-              <span
-                className={`flex h-4 items-center leading-none ${day.kind === "both" ? "text-[11px] tracking-tighter" : "text-base"}`}
-                aria-hidden="true"
-              >
-                {day.kind ? KIND_ICON[day.kind] : ""}
-              </span>
+              {/* What the day is, as a plain-text word. Left out on the Weight tab, which has no kinds. */}
+              {showKinds && (
+                <span className="flex h-3.5 items-center font-mono text-[9px] uppercase leading-none text-muted" aria-hidden="true">
+                  {day.kind ? kindWord(day.kind, day.cardio) : ""}
+                </span>
+              )}
             </span>
           </Link>
         );

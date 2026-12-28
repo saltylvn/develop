@@ -103,12 +103,12 @@ export default async function SettingsPage() {
   } as unknown as Goals;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
         <BackButton fallback="/workouts" />
-        {/* Title on the left, a small orange "Sign out" on the right (like "Done" on Edit plan). */}
+        {/* Title on the left, a small "Sign out" on the right (like "Done" on Edit plan). */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Settings</h1>
+          <h1 className="text-2xl font-semibold">Settings</h1>
           <form action={signOut}>
             <button
               type="submit"

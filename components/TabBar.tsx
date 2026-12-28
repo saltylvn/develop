@@ -4,18 +4,21 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { loadCoach } from "@/app/(tabs)/coach-actions";
-import { PLANS_CHECKED_KEY, PLANS_NEW_KEY, PLANS_SEEN_KEY, readStore, useStored, writeStore } from "@/components/planSeen";
+import Icon, { type IconName } from "@/components/Icon";
+import { PLANS_CHECKED_KEY, PLANS_NEW_KEY, PLANS_SEEN_KEY, readStore, useStored, writeStore } from "@/components/planStore";
 import { useToday } from "@/components/useToday";
 import { shouldLookForPlans } from "@/lib/coach";
 import { isoWeekday } from "@/lib/dates";
+import { sectionFor, type Section } from "@/lib/section";
 
-// Three tabs, left to right: Weight, Fitness (lifting and cardio, all on the calendar), and
-// Plan (the workout plans your coach finds). Nutrition isn't a tab any more: it opens from a
-// link on the Weight tab, so the Weight tab stays lit while you're in it.
-const tabs = [
-  { href: "/weight", matches: ["/weight", "/food"], label: "Weight", icon: "⚖️" },
-  { href: "/workouts", matches: ["/workouts"], label: "Fitness", icon: "🏋️" },
-  { href: "/plan", matches: ["/plan"], label: "Plan", icon: "📋" },
+// Three tabs, left to right: Plan (the workout plans your coach finds), Fitness (lifting and
+// cardio, all on the calendar), and Weight. Nutrition isn't a tab: it opens from a link on the
+// Weight tab, so Weight stays lit while you're in it (see lib/section.ts).
+// The tabs are quiet grey; the open one has black text and a coral icon (coral = where you are).
+const tabs: { section: Section; href: string; label: string; icon: IconName }[] = [
+  { section: "plan", href: "/plan", label: "Plan", icon: "plan" },
+  { section: "fitness", href: "/workouts", label: "Fitness", icon: "fitness" },
+  { section: "weight", href: "/weight", label: "Weight", icon: "weight" },
 ];
 
 // True while the app is asking the server about new plans, so quick tab changes don't ask twice.
@@ -26,13 +29,14 @@ let lookingForPlans = false;
 // reads today's date from the phone's clock.
 export default function TabBar() {
   const pathname = usePathname();
+  const section = sectionFor(pathname);
   // Each tab links straight to today (e.g. /workouts?date=2026-10-09). Without the date, the
   // page has to ask the phone for it and load a second time. (null while drawn on the server.)
   const today = useToday();
 
   // A small dot on the Plan tab when today's new plans are in and you haven't opened them yet.
-  // Both facts are remembered on this phone (see planSeen.ts); the Plan page marks them seen.
-  const onPlan = pathname.startsWith("/plan");
+  // Both facts are remembered on this phone (see planStore.ts); the Plan page marks them seen.
+  const onPlan = section === "plan";
   const newPlansFor = useStored(PLANS_NEW_KEY);
   const seenPlansFor = useStored(PLANS_SEEN_KEY);
   const newPlans = today !== null && newPlansFor === today && seenPlansFor !== today && !onPlan;
@@ -66,28 +70,23 @@ export default function TabBar() {
       // pb-[env(safe-area-inset-bottom)] = leave room for the iPhone home bar.
       className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background/90 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="mx-auto flex max-w-md">
+      <ul className="mx-auto flex max-w-md gap-1 px-2 py-1">
         {tabs.map((tab) => {
-          const active = tab.matches.some((path) => pathname.startsWith(path));
-          const dot = tab.href === "/plan" && newPlans;
+          const active = tab.section === section;
+          const dot = tab.section === "plan" && newPlans;
           return (
             <li key={tab.href} className="flex-1">
               <Link
                 href={today ? `${tab.href}?date=${today}` : tab.href}
                 aria-current={active ? "page" : undefined}
                 // min-h-14 = 56px tall, comfortably above the 44px tap-target minimum
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
-                  active ? "text-accent-ink" : "text-muted"
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium active:opacity-70 ${
+                  active ? "text-foreground" : "text-muted"
                 }`}
               >
-                <span className="relative">
-                  <span
-                    className={`block text-xl leading-none ${active ? "" : "opacity-50 grayscale"}`}
-                    aria-hidden="true"
-                  >
-                    {tab.icon}
-                  </span>
-                  {dot && <span aria-hidden="true" className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-accent" />}
+                <span className={`relative ${active ? "text-now-ink" : ""}`}>
+                  <Icon name={tab.icon} size={22} />
+                  {dot && <span aria-hidden="true" className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-now" />}
                 </span>
                 <span>
                   {tab.label}

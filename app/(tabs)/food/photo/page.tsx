@@ -12,9 +12,9 @@ export default async function PhotoFoodPage({
   if (!date || !isValidDateKey(date)) return <GoToToday to="/food/photo" />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Take a picture</h1>
+        <h1 className="text-2xl font-semibold">Take a picture</h1>
         <p className="text-sm text-muted">for {formatFullDate(date)}</p>
       </div>
 

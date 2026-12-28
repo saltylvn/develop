@@ -1,42 +1,32 @@
 @import "tailwindcss";
 
 /*
-  The look: black and white, with three brand colors taken from the owner's reference (the
-  "kido" palette), replacing the earlier single Rust accent:
-    1. orange  #ffac60  --accent    the main color, both modes: day rings, toggles, active tab,
-                   links, Weigh in.
-       orange  #ffac60  --accent-2  also orange, both modes: progress bars, the calorie ring, the
-                   weight chart, priority lifts. (Kept as its own token so the two can split again.)
-    2. purple  #898ab0  light mode only, for two small spots: the coach (--coach: the Coach
-                   button and window, the 👍/👎) and the "Today" button (--today). In dark mode
-                   the coach is orange and Today is mint.
-    3. mint    #88e1d1  --accent-3  done / goal reached (completed boxes, reached goals, logged checks)
-  Main buttons stay solid black (white in dark mode). All three colors are pale, so text ON them
-  is near-black (--on-accent), and text IN these colors on a light page uses the darker "-ink"
-  version (AA contrast); in dark mode the -ink tokens equal the fills. Red (--danger) stays
-  for "over goal". Flat cards with a hairline border, squarer corners. It follows the phone:
-  white by default, a charcoal grey in dark mode. Every color is a token here.
+  The look: black and white first, like Atlas and Beacon, with two quiet colors that each mean
+  one thing on every page:
+    coral  --now     where you are and what's next: today on a calendar, the open tab, the next set
+    sand   --accent  progress and done: day rings, bars, the chart, checks, logged sets, links
+  Each has a fill and an "-ink" version for text (AA contrast, tested in lib/theme.test.ts). Text ON
+  a fill is near-black. Main buttons are solid black (white in dark mode). Red (--danger) is only for
+  error messages and for removing things, always as words: coral is too close to red for color to
+  carry that alone, so "over goal" is shown with an icon, a dashed ring and plain words.
+  Flat cards with a hairline border, squarer corners. It follows the phone: white by default, and in
+  dark mode the same near-black as Atlas. Every color is a token here.
 */
 :root {
   color-scheme: light;
   --background: #ffffff; /* the page */
   --foreground: #0a0a0a; /* text */
-  --muted: #737373; /* quieter text */
+  --muted: #6b6b6b; /* quieter text (AA on the inset grey too) */
   --card: #ffffff;
   --card-2: #f5f5f5; /* inset areas inside a card */
   --border: #e5e5e5;
   --border-strong: #d4d4d4;
-  /* Brand colors (fills) and their darker text versions for the light page. */
-  --accent: #ffac60; /* orange */
-  --accent-ink: #b45a10; /* orange text on light: 4.8:1 on white */
-  --accent-2: #ffac60; /* orange */
-  --accent-2-ink: #b45a10;
-  --accent-3: #88e1d1; /* mint */
-  --accent-3-ink: #1d7568;
-  --on-accent: #171717; /* text on any of the three fills is near-black (white fails contrast) */
-  --today: #5e5f8f; /* the "Today" button: purple (text shade) */
-  --coach: #898ab0; /* the coach: purple */
-  --coach-ink: #5e5f8f;
+  --now: #e5533d; /* coral, the same in both modes */
+  --now-ink: #b23725;
+  --on-now: #171717;
+  --accent: #988c7a; /* sand */
+  --accent-ink: #6a5f4e;
+  --on-accent: #171717;
   /* Main buttons: solid black with white text. */
   --primary: #0a0a0a;
   --on-primary: #ffffff;
@@ -47,40 +37,30 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    /* Dark mode is a charcoal grey ("Charcoal"), not black. */
-    --background: #1e1e20;
+    /* Dark mode matches Atlas exactly: its canvas, surface, surface-2, line and line-strong. */
+    --background: #141414;
     --foreground: #ededed;
-    --muted: #a8a8ad;
-    --card: #28282a;
-    --card-2: #323235;
-    --border: #38383b;
-    --border-strong: #48484c;
-    --accent: #ffac60; /* dark mode is mostly orange */
-    --accent-ink: #ffac60;
-    --today: #88e1d1; /* mint */
-    --coach: #ffac60; /* the coach is orange in dark mode */
-    --coach-ink: #ffac60;
-    --accent-2: #ffac60;
-    --accent-2-ink: #ffac60;
-    --accent-3: #88e1d1;
-    --accent-3-ink: #88e1d1;
+    --muted: #a1a1a1;
+    --card: #1a1a1a;
+    --card-2: #232323;
+    --border: #2a2a2a;
+    --border-strong: #3a3a3a;
+    --now-ink: #ee6a55;
+    --accent: #dccfbc;
+    --accent-ink: #dccfbc;
     --primary: #ededed;
-    --on-primary: #1e1e20;
+    --on-primary: #141414;
     --danger: #ef5350;
   }
 }
 
 @theme inline {
+  --color-now: var(--now);
+  --color-now-ink: var(--now-ink);
+  --color-on-now: var(--on-now);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
-  --color-accent-2: var(--accent-2);
-  --color-accent-2-ink: var(--accent-2-ink);
-  --color-accent-3: var(--accent-3);
-  --color-accent-3-ink: var(--accent-3-ink);
   --color-on-accent: var(--on-accent);
-  --color-today: var(--today);
-  --color-coach: var(--coach);
-  --color-coach-ink: var(--coach-ink);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-danger: var(--danger);
@@ -91,9 +71,19 @@
   --color-card-2: var(--card-2);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  /* The same three fonts as Atlas and Beacon (files in app/fonts). */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Text runs a size smaller than Tailwind's defaults, so more fits on one phone screen
+     (the everyday size is 15px, not 16px). Form fields stay at 16px: see the rule below. */
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.75rem;
   /* Squarer shapes: cards (rounded-2xl) 12px; buttons and fields (rounded-xl, rounded-lg) 8px. */
   --radius-2xl: 12px;
   --radius-xl: 8px;
@@ -125,21 +115,35 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Headings use Inter Display at a medium weight, tightened, like the showcase images. */
+/* iPhones zoom the page when you tap a field whose text is under 16px, so fields keep 16px
+   whatever size the text around them is. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+/* Headings use Manrope, slightly tightened, exactly as Atlas sets them (its .h-display). */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.02em;
 }
 
-/* Small labels as plain text: lowercase mono, quiet (an engineering touch, like "protein"). */
+/* Small labels as plain text: mono capitals, quiet, the way Atlas labels sections. */
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 400;
-  text-transform: lowercase;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 

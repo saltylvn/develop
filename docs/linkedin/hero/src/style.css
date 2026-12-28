@@ -1,9 +1,7 @@
 /* DEVELOP showcase, dark: the app's own dark theme (app/globals.css) and its own fonts (app/fonts). */
 @font-face { font-family: "Inter"; src: url("../../../../app/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
-@font-face { font-family: "Inter Display"; src: url("../../../../app/fonts/inter-display-500.woff2") format("woff2"); font-weight: 500; }
-@font-face { font-family: "Inter Display"; src: url("../../../../app/fonts/inter-display-600.woff2") format("woff2"); font-weight: 600; }
-@font-face { font-family: "JetBrains Mono"; src: url("../../../../app/fonts/jetbrains-mono-400.woff2") format("woff2"); font-weight: 400; }
-@font-face { font-family: "JetBrains Mono"; src: url("../../../../app/fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; }
+@font-face{ font-family:"Inter Display";src:url("../../../../app/fonts/manrope-latin.woff2") format("woff2");font-weight:500 700 }
+@font-face{ font-family:"JetBrains Mono";src:url("../../../../app/fonts/source-code-pro-latin.woff2") format("woff2");font-weight:400 500 }
 
 /* Every color below is a token from app/globals.css (dark mode), named for what it does here. */
 :root {

@@ -1,23 +1,22 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import GoToToday from "@/components/GoToToday";
-import CoachButton from "@/components/CoachButton";
-import SettingsGear from "@/components/SettingsGear";
+import Icon from "@/components/Icon";
 import TodayPill from "@/components/TodayPill";
+import { PageHead, Panel, Stripe, Tile } from "@/components/ui";
 import WeighInCard from "@/components/WeighInCard";
 import WeightChart from "@/components/WeightChart";
 import WeightProgress from "@/components/WeightProgress";
-import WeightStreakBadge from "@/components/WeightStreakBadge";
 import WeightWeekStrip from "@/components/WeightWeekStrip";
 import { currentUserId } from "@/lib/actionResult";
 import { DATABASE_BEHIND_MESSAGE } from "@/lib/dbErrors";
-import { isValidDateKey } from "@/lib/dates";
+import { formatShortDate, isValidDateKey } from "@/lib/dates";
 import { chosenPace, goalNumbers, planSummary, recentTrend, weighInsSinceStart } from "@/lib/weightPlan";
 import { loadWeightData } from "@/lib/weightQueries";
 import { createClient } from "@/lib/supabase/server";
 
-// The Weight tab: today's weigh-in wheels first, a row that opens Nutrition (the food log), then
-// one card with your progress toward your target, a chart, and your weekly pace from Settings
+// The Weight tab: the week calendar, today's weigh-in, a row that opens Nutrition (the food log),
+// then one panel with your progress toward your target, a chart, and your weekly pace from Settings
 // (weeks to go, goal date).
 export default async function WeightPage({
   searchParams,
@@ -51,24 +50,14 @@ export default async function WeightPage({
     ) : null;
 
   return (
-    <div className="space-y-6">
-      {/* Title, streak and calendar spaced exactly like the Fitness header (and Nutrition's), so
-          they sit in the same places on each. */}
+    <div className="space-y-4">
+      {/* The stripe, title and calendar are spaced exactly like Fitness and Nutrition, so they sit
+          in the same places on each. */}
       <header className="space-y-4">
-        {/* Three columns: title on the left, the coach's 🎯 centered, Today and ⚙️ on the right. */}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center">
-          <h1 className="text-2xl font-bold">Weight</h1>
-          <CoachButton />
-          <div className="flex items-center gap-1 justify-self-end">
-            <TodayPill dateKey={date} href="/weight" />
-            <SettingsGear />
-          </div>
-        </div>
+        <Stripe label="Weight" />
+        <PageHead title="Weight" sub={formatShortDate(date)} action={<TodayPill dateKey={date} href="/weight" />} />
 
-        {/* Weeks in a row you lost at least 1 lb, from your weigh-ins. */}
-        <WeightStreakBadge logs={data.logs} />
-
-        {/* This week, with an orange ring on each day you weighed in. Tap a day to weigh in for it. */}
+        {/* This week, with a sand ring on each day you weighed in. Tap a day to weigh in for it. */}
         <WeightWeekStrip date={date} logged={data.weekLogged} />
       </header>
 
@@ -76,20 +65,17 @@ export default async function WeightPage({
           Fitness page that left stale copies on screen. */}
       <WeighInCard date={date} latest={latest} fallback={data.startSetting ?? data.targetSetting} />
 
-      {/* Nutrition lives here now (the third tab is Plan): one row that opens the food log for this day. */}
+      {/* Nutrition lives here (the third tab is Plan): one row that opens the food log for this day. */}
       <Link
         href={`/food?date=${date}`}
-        className="flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-card px-4 active:opacity-70"
+        className="flex min-h-14 items-center gap-3 rounded-2xl bg-card px-4 py-2 active:opacity-70"
       >
-        <span className="text-base font-semibold">
-          <span aria-hidden="true">🍎</span> Nutrition
+        <Tile icon="food" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-medium">Nutrition</span>
+          <span className="block text-sm text-muted">Food, water and macros</span>
         </span>
-        <span className="flex items-center gap-1 text-sm text-muted">
-          Food, water and macros
-          <span aria-hidden="true" className="text-lg">
-            ›
-          </span>
-        </span>
+        <Icon name="chevronRight" className="shrink-0 text-muted" />
       </Link>
 
       {data.databaseBehind && (
@@ -98,35 +84,27 @@ export default async function WeightPage({
         </p>
       )}
 
-      {/* Your progress and the chart, together in one card at the top. */}
+      {/* Your progress and the chart, together in one panel. */}
       {numbers && plan ? (
-        <WeightProgress
-          {...numbers}
-          plan={plan}
-          trend={trend}
-          chart={chart}
-        />
+        <WeightProgress {...numbers} plan={plan} trend={trend} chart={chart} />
       ) : (
-        <section className="space-y-3 rounded-2xl bg-card p-4">
-          <div className="space-y-2 text-center">
-            <p className="text-base font-semibold">
-              <span aria-hidden="true">🎯</span> Set your goal
-            </p>
+        <Panel title="Progress" icon="trendDown">
+          <div className="space-y-2 p-4 text-center">
+            <p className="text-base font-medium">Set your goal</p>
             <p className="text-sm text-muted">
               {data.targetSetting === null
                 ? "Add a target weight in Settings to see your progress, weekly pace and weeks to go."
-                : "Log your first weigh-in below to see your progress."}
+                : "Log your first weigh-in above to see your progress."}
             </p>
             {data.targetSetting === null && (
-              <Link href="/settings" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-ink active:opacity-70">
+              <Link href="/settings" className="inline-flex min-h-11 items-center text-sm font-medium text-accent-ink active:opacity-70">
                 Open Settings
               </Link>
             )}
           </div>
-          {chart}
-        </section>
+          {chart && <div className="border-t border-border px-4 py-3">{chart}</div>}
+        </Panel>
       )}
-
     </div>
   );
 }

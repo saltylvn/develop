@@ -9,7 +9,7 @@ import { formatRestPlan, type RestPlan } from "@/lib/restPlan";
 // A rest day's planned recovery (set ahead of time on Edit plan), laid out like a cardio day's
 // plan, with a "Completed" box. Ticking it logs the walk, bike ride or yoga for this day (a
 // walk counts toward the weekly walking goal, a ride toward cycling, and either one gives the
-// day its orange ring); unticking removes it. No plan yet: a link to plan one.
+// day its sand ring); unticking removes it. No plan yet: a link to plan one.
 export default function PlannedRest({
   date,
   plan,
@@ -67,7 +67,7 @@ export default function PlannedRest({
             checked={checked}
             disabled={pending}
             onChange={(event) => toggle(event.target.checked)}
-            className="h-6 w-6 accent-[var(--accent-3)]"
+            className="h-6 w-6 accent-[var(--accent)]"
           />
         </label>
       </div>

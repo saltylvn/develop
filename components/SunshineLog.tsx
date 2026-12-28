@@ -7,7 +7,7 @@ import WheelPicker from "@/components/WheelPicker";
 import { deleteSunshine, saveSunshine } from "@/app/(tabs)/workouts/sunshine-actions";
 import { reachedSunshineGoal, sunshineRowText, SUNSHINE_MINUTE_OPTIONS, wheelStart } from "@/lib/sunshine";
 
-// A quiet row every day: "☀️ Sunshine 10 / 20 min" (orange once you reach your daily target
+// A quiet row every day: "☀️ Sunshine 10 / 20 min" (sand once you reach your daily target
 // from Settings), with "Last time: 5 minutes" until you log today. Tap it to pick 5 to 60 minutes on a scroll wheel, which starts on what you
 // did last time. It's plain text with no card, so it doesn't pull attention from the workout.
 export default function SunshineLog({
@@ -53,7 +53,7 @@ export default function SunshineLog({
         onClick={openSheet}
         aria-label={`Sunshine: ${minutes ?? 0}${goal !== null ? ` of ${goal}` : ""} minutes today. Tap to log`}
         className={`flex min-h-11 w-full items-center gap-2 px-1 text-sm active:opacity-70 ${
-          reached ? "font-semibold text-accent-3-ink" : "text-muted"
+          reached ? "font-semibold text-accent-ink" : "text-muted"
         }`}
       >
         <span aria-hidden="true">☀️</span>

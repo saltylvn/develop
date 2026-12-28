@@ -7,6 +7,7 @@ export type WorkoutDay = {
   weekday: number; // 1 = Monday ... 7 = Sunday
   kind: DayKind;
   title: string;
+  cardio_plan_kind?: string | null; // on a cardio day: run, cycle or swim (set in "Your week" or Edit plan)
 };
 
 export type PlanExercise = {

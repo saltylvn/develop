@@ -12,8 +12,8 @@ import { dayTitle, hasCardio, hasLift, KIND_ICON } from "@/lib/workouts/weekSetu
 
 const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-// "Edit plan" for the whole week, in one place: the same Lift / Cardio day toggles as on the
-// Fitness tab, then Monday to Sunday with what each day is. Tapping a day opens its editor
+// "Edit plan" for the whole week, in one place: the same Lift / Cycle / Run / Swim day toggles as on the
+// Plan tab, then Monday to Sunday with what each day is. Tapping a day opens its editor
 // (name and exercises, the cardio plan, or a rest day's recovery plan), which comes back here when you save.
 export default async function WeekPlanPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const { date: rawDate } = await searchParams;
@@ -28,7 +28,7 @@ export default async function WeekPlanPage({ searchParams }: { searchParams: Pro
     <div className="space-y-5">
       <BackButton fallback={date ? `/workouts?date=${date}` : "/workouts"} />
       <div className="-mt-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Edit plan</h1>
+        <h1 className="text-2xl font-semibold">Edit plan</h1>
         <Link
           href={date ? `/workouts?date=${date}` : "/workouts"}
           className="flex min-h-11 items-center px-1 text-base font-semibold text-accent-ink active:opacity-70"

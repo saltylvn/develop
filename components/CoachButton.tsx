@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { loadCoach } from "@/app/(tabs)/coach-actions";
 import CoachRate from "@/components/CoachRate";
+import Icon from "@/components/Icon";
 import { useToday } from "@/components/useToday";
 import {
   EMPTY_TEXT,
@@ -16,7 +18,7 @@ import {
 } from "@/lib/coach";
 import { isoWeekday } from "@/lib/dates";
 
-// The coach: a small "Coach" button centered at the top of every tab. Tapping it drops
+// The coach: a line icon in the top bar of every page (components/TopBar.tsx). Tapping it drops
 // the coaching window down from the top of the screen: today's note (on Sunday, the weekly review),
 // with 👍/👎 and a Hide button. The note loads only when you open it, so pages don't wait on it.
 // Notes come from the Raspberry Pi coach and are shown as plain text. The workout plans it finds
@@ -66,21 +68,21 @@ export default function CoachButton() {
 
   return (
     <>
-      {/* 44px to tap, drawn as the agent icon (a chip) in a small accent-tinted square, the same icon the
-          showcase image uses for "The coach agent". */}
+      {/* 44px to tap: the agent icon (a chip), a plain line icon like Settings beside it. */}
       <button
         type="button"
         onClick={openCoach}
         aria-label="Coach"
         aria-expanded={open}
-        className="group flex h-11 w-11 items-center justify-center"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-muted active:bg-card"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-coach/40 bg-coach/10 text-coach-ink group-active:opacity-70">
-          <AgentIcon />
-        </span>
+        <Icon name="coach" />
       </button>
 
-      {open && (
+      {/* Drawn on <body>, not inside the top bar: the bar's blur would otherwise trap this
+          full-screen window inside the bar. */}
+      {open &&
+        createPortal(
         <div
           className="fixed inset-0 z-30 flex items-start bg-black/50"
           onClick={(event) => event.target === event.currentTarget && setOpen(false)}
@@ -96,7 +98,7 @@ export default function CoachButton() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="min-h-11 shrink-0 rounded-xl px-3 text-base font-semibold text-coach-ink active:opacity-70"
+                className="min-h-11 shrink-0 rounded-xl px-3 text-base font-semibold text-accent-ink active:opacity-70"
               >
                 Hide
               </button>
@@ -114,9 +116,9 @@ export default function CoachButton() {
                 className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border px-3 text-sm font-semibold active:opacity-70"
               >
                 <span>
-                  <span aria-hidden="true">📋</span> New workout plans today
+                  New workout plans today
                 </span>
-                <span className="shrink-0 text-coach-ink">
+                <span className="shrink-0 text-accent-ink">
                   Open Plan <span aria-hidden="true">›</span>
                 </span>
               </Link>
@@ -132,15 +134,16 @@ export default function CoachButton() {
                 <button
                   type="button"
                   onClick={() => setShowLastWeek((v) => !v)}
-                  className="min-h-11 w-full rounded-xl text-sm font-semibold text-coach-ink active:opacity-70"
+                  className="min-h-11 w-full rounded-xl text-sm font-semibold text-accent-ink active:opacity-70"
                 >
-                  {showLastWeek ? "Back to today" : "📋 Last week's review"}
+                  {showLastWeek ? "Back to today" : "Last week's review"}
                 </button>
               </>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+        document.body,
+        )}
     </>
   );
 }
@@ -199,26 +202,5 @@ function WeeklyBody({ saved, demo }: { saved: Saved<WeeklyNote>; demo: boolean }
       <Section title="Next week's focus" items={n.focuses} />
       {!demo && <CoachRate kind="weekly" forDate={saved.forDate} current={saved.feedback} />}
     </div>
-  );
-}
-
-/** The agent icon: a chip (a square with a core and pins on every side), drawn in the accent color. */
-function AgentIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="5" y="5" width="14" height="14" rx="2" />
-      <rect x="9" y="9" width="6" height="6" rx="1" />
-      <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
-    </svg>
   );
 }

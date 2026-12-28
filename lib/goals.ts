@@ -2,7 +2,7 @@ import { isValidDateKey } from "./dates";
 import { PACE_CHOICES } from "./weightPlan";
 
 // Goals from the Settings form. The daily calorie goal is required (it drives the
-// orange/red date circle). The three daily macro goals and the three weekly cardio
+// ring on the date circle). The three daily macro goals and the three weekly cardio
 // distance goals are optional: a blank field means "no goal for this one".
 
 export type Goals = {
