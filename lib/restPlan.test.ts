@@ -33,10 +33,10 @@ describe("restPlanFromRow", () => {
 
 describe("formatRestPlan", () => {
   it("shows the icon, name and target", () => {
-    expect(formatRestPlan({ activity: "walk", target: 2 })).toBe("🚶 Walk · 2 mi");
-    expect(formatRestPlan({ activity: "bike", target: 5.5 })).toBe("🚴 Bike ride · 5.5 mi");
-    expect(formatRestPlan({ activity: "yoga", target: 20 })).toBe("🧘 Yoga · 20 min");
-    expect(formatRestPlan({ activity: "yoga", target: null })).toBe("🧘 Yoga");
+    expect(formatRestPlan({ activity: "walk", target: 2 })).toBe("Walk · 2 mi");
+    expect(formatRestPlan({ activity: "bike", target: 5.5 })).toBe("Bike ride · 5.5 mi");
+    expect(formatRestPlan({ activity: "yoga", target: 20 })).toBe("Yoga · 20 min");
+    expect(formatRestPlan({ activity: "yoga", target: null })).toBe("Yoga");
   });
 });
 

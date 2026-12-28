@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import GoToToday from "@/components/GoToToday";
 import PlanPicks from "@/components/PlanPicks";
 import PlanSeen from "@/components/PlanSeen";
-import { PageHead, Stripe } from "@/components/ui";
+import Icon from "@/components/Icon";
+import { PageHead, Panel, Stripe } from "@/components/ui";
 import WeekSetup from "@/components/WeekSetup";
 import { demoPlans } from "@/lib/coach";
 import { formatShortDate, isValidDateKey } from "@/lib/dates";
@@ -43,9 +44,6 @@ export default async function PlanPage({
       <header className="space-y-4">
         <Stripe label="Plan" />
         <PageHead title="Plan" sub={formatShortDate(date)} />
-        <p className="text-sm text-muted">
-          Workout plans your coach found for you to consider. New ones arrive on Wednesdays and Sundays.
-        </p>
       </header>
 
       {/* Your week: which days are lifting and cardio days (the rest are rest days), with a link to
@@ -59,49 +57,48 @@ export default async function PlanPage({
 
       {!latest ? (
         <section className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">
-          No plans yet. When your coach finds some, they&apos;ll show up here.
+          No plans from your coach yet. New ones arrive on Wednesdays and Sundays.
         </section>
       ) : (
         <>
           {/* Remember, on this phone, that you've seen these (clears the dot on the tab bar). */}
           {!demo && <PlanSeen latest={latest.forDate} />}
 
-          <section aria-labelledby="latest-plans" className="space-y-3">
-            <div className="space-y-1">
-              <p className="eyebrow">
+          <Panel
+            title="Coach picks"
+            icon="plan"
+            action={
+              <span className="font-mono text-xs text-muted">
                 {demo ? "sample" : "latest"} · {formatShortDate(latest.forDate)}
-              </p>
-              <h2 id="latest-plans" className="text-lg font-semibold">
-                {latest.note.headline}
-              </h2>
-            </div>
+              </span>
+            }
+          >
             <PlanPicks saved={latest} demo={demo} />
-          </section>
+          </Panel>
 
           {earlier.length > 0 && (
             <section aria-labelledby="earlier-plans" className="space-y-2">
-              <h2 id="earlier-plans" className="px-1 text-sm font-semibold">
+              <h2 id="earlier-plans" className="eyebrow px-1">
                 Earlier
               </h2>
               {earlier.map((plan) => (
                 // <details> is the browser's own fold-up box: tap the top line to open or close it.
-                <details key={plan.forDate} className="group rounded-2xl border border-border">
+                <details key={plan.forDate} className="group overflow-hidden rounded-2xl bg-card">
                   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 active:opacity-70 [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0">
-                      <span className="eyebrow block">{formatShortDate(plan.forDate)}</span>
                       <span className="block truncate text-base font-medium">{plan.note.headline}</span>
+                      <span className="block font-mono text-xs text-muted">{formatShortDate(plan.forDate)}</span>
                     </span>
-                    <span aria-hidden="true" className="text-lg text-muted transition-transform group-open:rotate-90">
-                      ›
-                    </span>
+                    <Icon name="chevronDown" size={18} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
                   </summary>
-                  <div className="px-3 pb-3">
-                    <PlanPicks saved={plan} demo={demo} />
+                  <div className="border-t border-border">
+                    <PlanPicks saved={plan} demo={demo} headline={false} />
                   </div>
                 </details>
               ))}
             </section>
           )}
+          <p className="px-1 font-mono text-xs text-muted">new picks on wednesdays and sundays</p>
         </>
       )}
     </div>

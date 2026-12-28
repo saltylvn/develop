@@ -6,7 +6,6 @@
 import { REST_DAY_TITLE, type DayKind } from "./defaults";
 
 export const DAY_KINDS: DayKind[] = ["lift", "cardio", "both", "rest"];
-export const KIND_ICON: Record<DayKind, string> = { lift: "🏋️", cardio: "🏃", both: "🏋️🏃", rest: "🧘" };
 export const KIND_NAME: Record<DayKind, string> = {
   lift: "Lifting",
   cardio: "Cardio",

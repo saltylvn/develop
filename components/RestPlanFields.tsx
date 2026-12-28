@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { REST_ACTIVITIES, REST_ACTIVITY, type RestActivity, type RestPlan } from "@/lib/restPlan";
+import Icon from "@/components/Icon";
+import { REST_ACTIVITIES, REST_ACTIVITY, REST_LOG_KIND, type RestActivity, type RestPlan } from "@/lib/restPlan";
 
 // text-base = 16px: smaller text makes iPhone Safari zoom in when you tap a field.
 const inputClass = "min-h-12 w-full rounded-xl border border-border bg-background px-4 text-base";
@@ -18,7 +19,7 @@ export default function RestPlanFields({ initial }: { initial: RestPlan | null }
   return (
     <fieldset className="space-y-3 rounded-2xl bg-card p-4">
       <legend className="sr-only">Recovery plan</legend>
-      <p className="text-sm font-medium text-muted">Recovery plan</p>
+      <p className="eyebrow">Recovery plan</p>
       <input type="hidden" name="rest_activity" value={activity} />
 
       <div role="radiogroup" aria-label="Which recovery activity" className="grid grid-cols-4 gap-1 rounded-xl bg-background p-1">
@@ -31,13 +32,13 @@ export default function RestPlanFields({ initial }: { initial: RestPlan | null }
               role="radio"
               aria-checked={selected}
               onClick={() => setActivity(option as RestActivity | "")}
-              className={`flex min-h-11 flex-col items-center justify-center rounded-lg text-sm font-semibold active:opacity-80 ${
+              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-sm font-medium active:opacity-80 ${
                 selected ? "bg-accent text-on-accent" : "text-muted"
               }`}
             >
               {option ? (
                 <>
-                  <span aria-hidden="true">{REST_ACTIVITY[option as RestActivity].icon}</span>
+                  <Icon name={REST_LOG_KIND[option as RestActivity]} size={18} />
                   {REST_ACTIVITY[option as RestActivity].label}
                 </>
               ) : (

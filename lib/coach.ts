@@ -128,7 +128,7 @@ export const DEMO_PANEL: CoachPanelData = {
     feedback: null,
     note: {
       // Fixed sample text that reads true whichever day a visitor opens the demo.
-      headline: "🎯 Today: follow the plan. Bench: add 5 lb to set 1.",
+      headline: "Today: follow the plan. Bench: add 5 lb to set 1.",
       yesterday: "Done as planned. Water 60 of 60 oz.",
       week_so_far: "Every planned day so far is done. Run 3 of 5 miles.",
       focuses: ["Bench: add 5 lb to set 1.", "Hit 160g protein."],
@@ -169,7 +169,7 @@ export function demoPlans(today: string): Saved<WorkoutsNote>[] {
       forDate: latest,
       feedback: null,
       note: {
-        headline: "💪 Three splits that fit a 3-day lifting week",
+        headline: "Three splits that fit a 3-day lifting week",
         plan_summary:
           "Your week is three lifting days (Chest & Back, Legs, Delts & Arms) with cardio in between. " +
           "Each of these keeps three lifting days and changes how the muscle groups are shared out.",
@@ -202,7 +202,7 @@ export function demoPlans(today: string): Saved<WorkoutsNote>[] {
       forDate: lastPickDay(addDays(latest, -1)),
       feedback: null,
       note: {
-        headline: "🧱 Building your own routine, step by step",
+        headline: "Building your own routine, step by step",
         plan_summary:
           "Two guides on choosing exercises, sets and reps yourself, in case you'd rather adjust your current plan than switch to a new one.",
         picks: [

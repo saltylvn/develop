@@ -97,7 +97,7 @@ export default async function WeightPage({
                 : "Log your first weigh-in above to see your progress."}
             </p>
             {data.targetSetting === null && (
-              <Link href="/settings" className="inline-flex min-h-11 items-center text-sm font-medium text-accent-ink active:opacity-70">
+              <Link href="/settings#weight-goal" className="inline-flex min-h-11 items-center text-sm font-medium text-accent-ink active:opacity-70">
                 Open Settings
               </Link>
             )}

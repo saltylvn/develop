@@ -61,13 +61,17 @@ export function planFromRow(
   return result.ok ? result.plan : null;
 }
 
-/** "🏃 Run · 3 mi", "🏃 Run · 5 km", "🏊 Swim · 1,000 yd", "🚴 Cycle · 45 min", or "🚴 Cycle". */
-export function formatCardioPlan(plan: CardioPlan): string {
-  const { icon, label } = CARDIO[plan.kind];
-  if (plan.target === null) return `${icon} ${label}`;
+/** The plan's target on its own: "3 mi", "1,000 yd", "45 min", or null with no target. */
+export function planAmount(plan: CardioPlan): string | null {
+  if (plan.target === null) return null;
   const amount =
     plan.unit === "m" || plan.unit === "yd" ? plan.target.toLocaleString("en-US") : formatWeight(plan.target);
-  return `${icon} ${label} · ${amount} ${plan.unit}`;
+  return `${amount} ${plan.unit}`;
+}
+
+/** "Run · 3 mi", "Swim · 1,000 yd", "Cycle · 45 min", or "Cycle". */
+export function formatCardioPlan(plan: CardioPlan): string {
+  return [CARDIO[plan.kind].label, planAmount(plan)].filter(Boolean).join(" · ");
 }
 
 // How many of each unit make one mile.

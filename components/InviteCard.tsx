@@ -44,7 +44,7 @@ export default function InviteCard({ invites }: { invites: InviteRow[] }) {
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-sm font-medium text-muted">Invite someone</p>
+        <h3 className="eyebrow">Invite someone</h3>
         <p className="text-xs text-muted">
           New people need an invite code to make an account. Each code works once, for {INVITE_DAYS} days.
         </p>
@@ -52,7 +52,7 @@ export default function InviteCard({ invites }: { invites: InviteRow[] }) {
 
       {code ? (
         <a href={inviteSmsHref(origin, code)} onClick={() => setCode(null)} className={mainButton}>
-          Text it ›
+          Text it
         </a>
       ) : (
         <button type="button" onClick={newInvite} disabled={pending} className={mainButton}>
@@ -100,7 +100,7 @@ export default function InviteCard({ invites }: { invites: InviteRow[] }) {
                       {status.kind === "waiting" && <span className="font-medium text-foreground"> · Waiting</span>}
                     </span>
                     {status.kind === "used" ? (
-                      <span className="font-medium">✓ Joined{status.by ? ` as ${status.by}` : ""}</span>
+                      <span className="font-medium">Joined{status.by ? ` as ${status.by}` : ""}</span>
                     ) : status.kind === "expired" ? (
                       <span className="text-muted">Expired</span>
                     ) : (

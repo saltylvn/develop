@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
+import Icon from "@/components/Icon";
+import { useToday } from "@/components/useToday";
 import WheelPicker from "@/components/WheelPicker";
 import { deleteSet, logSet } from "@/app/(tabs)/workouts/log-actions";
 import {
@@ -26,6 +28,9 @@ const MODES: { mode: Mode; label: string }[] = [
 ];
 
 type Props = {
+  number: number; // its place in the workout, from 1
+  done: boolean; // every target set is logged
+  isNext: boolean; // the first exercise that isn't done yet
   exercise: { id: string; name: string; target: string }; // target like "3 × 8–12" (may be empty)
   date: string; // the day being logged
   todaySets: SetRow[]; // sets already logged today for this exercise
@@ -37,10 +42,15 @@ type Props = {
   initialSeconds: number; // where the time wheels start
 };
 
-// One exercise card with a "Log" button. The button opens a sheet where you
+// One exercise, as a row in the day's list: its number (a sand check once every set is logged), its
+// name, target and best, today's sets as small tags (or last time's), and a "Log" button. On today's
+// page the exercise you're up to is marked "next" in coral. The button opens a sheet where you
 // spin the weight and reps wheels and tap "Add set" for every set you do. A
 // Weight / Time switch swaps them for minutes and seconds wheels (planks, wall sits...).
 export default function LogExercise({
+  number,
+  done,
+  isNext,
   exercise,
   date,
   todaySets,
@@ -52,6 +62,7 @@ export default function LogExercise({
   initialSeconds,
 }: Props) {
   const router = useRouter();
+  const next = useToday() === date && isNext; // only today has a "next"
   const [open, setOpen] = useState(false);
   const [weight, setWeight] = useState(initialWeight);
   const [reps, setReps] = useState(initialReps);
@@ -89,47 +100,53 @@ export default function LogExercise({
     });
   }
 
-  // Today's sets are sand with a black "+" between them: "✓ Today: 135 × 10 + 135 × 9".
-  const summary = todaySets.length ? (
-    <>
-      ✓ Today:{" "}
-      {todaySets.map((set, index) => (
-        <span key={set.id}>
-          {index > 0 && <span className="font-bold text-foreground"> + </span>}
-          {formatSet(set)}
-        </span>
-      ))}
-    </>
-  ) : lastTime.length ? (
-    `Last time: ${summarizeSets(lastTime)}`
-  ) : (
-    "Not logged yet"
-  );
-
   return (
     <>
-      {/* Compact, so more exercises fit on screen: the text on the left (name; target and
-          heaviest; today's sets or last time) and the Log button beside it, not below. */}
-      <div className="flex items-center gap-3 rounded-2xl bg-card py-2.5 pr-3 pl-4">
+      <div className="flex items-center gap-3 px-3 py-2.5">
+        <span
+          aria-hidden="true"
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs ${
+            done
+              ? "border-accent/40 bg-accent/15 text-accent-ink"
+              : next
+                ? "border-now text-now-ink"
+                : "border-border bg-card-2 text-muted"
+          }`}
+        >
+          {done ? <Icon name="check" size={16} /> : number}
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-base font-semibold leading-snug">{exercise.name}</p>
-          <p className="truncate text-xs text-muted">
-            <span className={exercise.target ? "font-semibold text-foreground" : ""}>
-              {exercise.target || "Set sets & reps"}
-            </span>
-            {bestWeight !== null && (
-              <>
-                {" · "}
-                <span aria-hidden="true">🏆</span> {formatWeight(bestWeight)} lb
-              </>
-            )}
+          <h3 className="flex items-baseline gap-2">
+            <span className="line-clamp-2 text-base font-medium leading-snug">{exercise.name}</span>
+            {done && <span className="sr-only">done</span>}
+            {next && <span className="shrink-0 font-mono text-xs text-now-ink">next</span>}
+          </h3>
+          <p className="truncate font-mono text-xs text-muted">
+            {exercise.target || "no sets & reps yet"}
+            {bestWeight !== null && ` · best ${formatWeight(bestWeight)} lb`}
           </p>
-          <p className={`text-xs ${todaySets.length ? "font-medium text-accent-ink" : "text-muted"}`}>{summary}</p>
+          {todaySets.length > 0 ? (
+            <ul aria-label="Today's sets" className="mt-1 flex flex-wrap gap-1">
+              {todaySets.map((set) => (
+                <li
+                  key={set.id}
+                  className="rounded-md border border-accent/40 bg-accent/15 px-1.5 py-px font-mono text-xs text-accent-ink"
+                >
+                  {formatSet(set)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="font-mono text-xs text-muted">
+              {lastTime.length > 0 ? `last: ${summarizeSets(lastTime)}` : "not logged yet"}
+            </p>
+          )}
         </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="min-h-11 shrink-0 rounded-lg bg-primary px-5 text-base font-semibold text-on-primary active:opacity-80"
+          aria-label={`Log ${exercise.name}`}
+          className="min-h-11 shrink-0 rounded-lg bg-primary px-4 text-base font-medium text-on-primary active:opacity-80"
         >
           Log
         </button>
@@ -138,8 +155,8 @@ export default function LogExercise({
       <BottomSheet open={open} onClose={() => setOpen(false)} label={`Log ${exercise.name}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-xl font-bold">{exercise.name}</h2>
-            {exercise.target && <p className="text-sm text-muted">Target: {exercise.target}</p>}
+            <h2 className="text-xl font-semibold">{exercise.name}</h2>
+            {exercise.target && <p className="mt-0.5 font-mono text-xs text-muted">target {exercise.target}</p>}
           </div>
           <button
             type="button"
@@ -150,13 +167,11 @@ export default function LogExercise({
           </button>
         </div>
 
-        {bestWeight !== null && (
-          <p className="text-sm text-muted">
-            <span aria-hidden="true">🏆</span> Heaviest: {formatWeight(bestWeight)} lb
-          </p>
-        )}
-        {lastTime.length > 0 && (
-          <p className="text-sm text-muted">Last time: {summarizeSets(lastTime)}</p>
+        {(bestWeight !== null || lastTime.length > 0) && (
+          <div className="space-y-0.5 font-mono text-xs text-muted">
+            {bestWeight !== null && <p>best {formatWeight(bestWeight)} lb</p>}
+            {lastTime.length > 0 && <p>last: {summarizeSets(lastTime)}</p>}
+          </div>
         )}
 
         {todaySets.length > 0 && (
@@ -164,7 +179,7 @@ export default function LogExercise({
             {todaySets.map((set, index) => (
               <li key={set.id} className="flex min-h-12 items-center justify-between px-4">
                 <span className="text-base">
-                  <span className="text-muted">Set {index + 1}</span>
+                  <span className="font-mono text-xs text-muted">set {index + 1}</span>
                   <span className="ml-3 font-semibold tabular-nums">
                     {set.seconds !== null ? formatDuration(set.seconds) : `${formatWeight(set.weight ?? 0)} lb × ${set.reps}`}
                   </span>
@@ -176,7 +191,7 @@ export default function LogExercise({
                   aria-label={`Delete set ${index + 1}`}
                   className="flex h-11 w-11 items-center justify-center rounded-full text-lg text-danger active:bg-border disabled:opacity-40"
                 >
-                  ✕
+                  <Icon name="x" size={18} />
                 </button>
               </li>
             ))}

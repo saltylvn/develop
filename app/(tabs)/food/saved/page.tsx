@@ -46,11 +46,11 @@ export default async function SavedFoodsPage({
               >
                 <div className="min-w-0">
                   <p className="truncate text-base font-medium">{food.name}</p>
-                  <p className="text-xs text-muted">
-                    P {food.protein_g}g · C {food.carbs_g}g · F {food.fat_g}g
+                  <p className="font-mono text-xs text-muted">
+                    p {food.protein_g} · c {food.carbs_g} · f {food.fat_g}
                   </p>
                 </div>
-                <span className="shrink-0 text-base font-semibold">
+                <span className="shrink-0 font-mono text-sm">
                   {food.calories.toLocaleString("en-US")}
                 </span>
               </Link>

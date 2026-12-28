@@ -45,8 +45,8 @@ export default function WaitlistCard({ entries, error }: { entries: WaitlistEntr
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between">
-        <p className="text-sm font-medium text-muted">Wait-list</p>
-        {!error && <p className="text-xs text-muted tabular-nums">{shown.length} waiting</p>}
+        <h3 className="eyebrow">Wait-list</h3>
+        {!error && <p className="font-mono text-xs text-muted">{shown.length} waiting</p>}
       </div>
       {error ? (
         <p className="text-sm text-muted">{error}</p>
@@ -60,7 +60,7 @@ export default function WaitlistCard({ entries, error }: { entries: WaitlistEntr
               <li key={entry.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
                   <p className="truncate text-base font-semibold">{entry.name}</p>
-                  <p className="text-xs text-muted tabular-nums">
+                  <p className="font-mono text-xs text-muted">
                     {formatPhone(entry.phone)} · asked {shortDate(entry.created_at)}
                   </p>
                 </div>
@@ -70,7 +70,7 @@ export default function WaitlistCard({ entries, error }: { entries: WaitlistEntr
                     onClick={() => setGone((g) => new Set(g).add(entry.id))}
                     className="flex min-h-11 shrink-0 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary active:opacity-80"
                   >
-                    Text invite ›
+                    Text invite
                   </a>
                 ) : (
                   <span className="flex shrink-0 items-center">

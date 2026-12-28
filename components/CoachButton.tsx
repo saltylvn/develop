@@ -20,7 +20,7 @@ import { isoWeekday } from "@/lib/dates";
 
 // The coach: a line icon in the top bar of every page (components/TopBar.tsx). Tapping it drops
 // the coaching window down from the top of the screen: today's note (on Sunday, the weekly review),
-// with 👍/👎 and a Hide button. The note loads only when you open it, so pages don't wait on it.
+// with thumbs up / down and a Hide button. The note loads only when you open it, so pages don't wait on it.
 // Notes come from the Raspberry Pi coach and are shown as plain text. The workout plans it finds
 // (Wednesdays and Sundays) live on the Plan tab; on those days this window just links to them.
 
@@ -171,7 +171,10 @@ function Safety({ notes }: { notes: string[] }) {
   return (
     <div role="note" className="space-y-1 rounded-xl border border-border-strong p-3 text-sm">
       {notes.map((n, i) => (
-        <p key={i}>⚠️ {n}</p>
+        <p key={i} className="flex gap-2">
+          <Icon name="alert" size={18} className="mt-0.5 shrink-0" />
+          <span>{n}</span>
+        </p>
       ))}
     </div>
   );

@@ -3,8 +3,10 @@ import { STARTING_PLAN } from "./defaults";
 import {
   afterDayEditPath,
   connectorAfter,
+  exerciseDone,
   formatRest,
   formatSetsReps,
+  nextExerciseId,
   parsePlanJson,
   REST_BETWEEN_EXERCISES,
   weekPlanPath,
@@ -126,5 +128,33 @@ describe("rest between exercises", () => {
     expect(connectorAfter({ superset_with_next: false }, false)).toBe("rest");
     // a (bad) superset flag on the last exercise still shows nothing
     expect(connectorAfter({ superset_with_next: true }, true)).toBeNull();
+  });
+});
+
+describe("exerciseDone and nextExerciseId", () => {
+  const plan = [
+    { id: "squat", target_sets: 3 },
+    { id: "curl", target_sets: null },
+    { id: "plank", target_sets: 1 },
+  ];
+  const sets = (...ids: string[]) => ids.map((exercise_id) => ({ exercise_id }));
+
+  it("needs every target set, or one set when there's no target", () => {
+    expect(exerciseDone(3, 2)).toBe(false);
+    expect(exerciseDone(3, 3)).toBe(true);
+    expect(exerciseDone(3, 4)).toBe(true); // an extra set is still done
+    expect(exerciseDone(null, 0)).toBe(false);
+    expect(exerciseDone(null, 1)).toBe(true);
+  });
+
+  it("is the first exercise not finished, even when you've done later ones", () => {
+    expect(nextExerciseId(plan, [])).toBe("squat");
+    expect(nextExerciseId(plan, sets("squat", "squat"))).toBe("squat");
+    expect(nextExerciseId(plan, sets("squat", "squat", "squat", "plank"))).toBe("curl");
+  });
+
+  it("is null when everything is done, or there are no exercises", () => {
+    expect(nextExerciseId(plan, sets("squat", "squat", "squat", "curl", "plank"))).toBeNull();
+    expect(nextExerciseId([], [])).toBeNull();
   });
 });

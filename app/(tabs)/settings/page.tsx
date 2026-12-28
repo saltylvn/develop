@@ -3,6 +3,8 @@ import BackButton from "@/components/BackButton";
 import GoalsForm from "@/components/GoalsForm";
 import InviteCard from "@/components/InviteCard";
 import PasswordForm from "@/components/PasswordForm";
+import SettingsSection from "@/components/SettingsSection";
+import { PageHead } from "@/components/ui";
 import UsersCard, { type AppUser } from "@/components/UsersCard";
 import WaitlistCard from "@/components/WaitlistCard";
 import type { WaitlistEntry } from "@/lib/waitlist";
@@ -102,68 +104,73 @@ export default async function SettingsPage() {
       fullProfile?.daily_sunshine_minutes == null ? null : Number(fullProfile.daily_sunshine_minutes),
   } as unknown as Goals;
 
+  const goalsSet = [
+    goals.calorie_goal ? `${goals.calorie_goal.toLocaleString("en-US")} kcal` : null,
+    goals.target_weight_lb ? `${goals.target_weight_lb} lb` : null,
+  ].filter(Boolean);
+
   return (
     <div className="space-y-4">
-      <div>
+      <header>
         <BackButton fallback="/workouts" />
-        {/* Title on the left, a small "Sign out" on the right (like "Done" on Edit plan). */}
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">Settings</h1>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="flex min-h-11 items-center px-1 text-base font-semibold text-accent-ink active:opacity-70"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
+        <PageHead
+          title="Settings"
+          sub={`${username ?? "google account"}${isAdmin ? " · admin" : ""}`}
+          action={
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="flex min-h-11 items-center px-1 text-sm font-medium text-accent-ink active:opacity-70"
+              >
+                Sign out
+              </button>
+            </form>
+          }
+        />
+      </header>
+
+      <div className="divide-y divide-border overflow-hidden rounded-2xl bg-card">
+        <SettingsSection id="goals" icon="target" title="Goals" sub={goalsSet.join(" · ") || "none set yet"}>
+          <GoalsForm goals={goals} />
+        </SettingsSection>
+        <SettingsSection
+          id="priority-lifts"
+          icon="star"
+          title="Priority lifts"
+          sub={picked.length > 0 ? `${picked.length} picked` : "none picked"}
+        >
+          <PriorityLiftsForm picked={picked} choices={choices} />
+        </SettingsSection>
+        {username && (
+          <SettingsSection id="password" icon="lock" title="Password" sub="set or change">
+            <PasswordForm username={username} />
+          </SettingsSection>
+        )}
       </div>
 
-      <section className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-card px-4 py-3">
-        <div className="min-w-0">
-          <p className="text-xs text-muted">Signed in as</p>
-          <p className="truncate text-base font-semibold">{username ?? "your Google account"}</p>
+      {isAdmin && (
+        <div className="divide-y divide-border overflow-hidden rounded-2xl bg-card">
+          <SettingsSection
+            id="invites"
+            icon="userPlus"
+            title="Invites and wait-list"
+            sub={waitlistError ? "couldn't load the wait-list" : `${waitlist.length} waiting`}
+          >
+            <div className="space-y-5">
+              <InviteCard invites={(inviteRows ?? []) as InviteRow[]} />
+              <WaitlistCard entries={waitlist} error={waitlistError} />
+            </div>
+          </SettingsSection>
+          <SettingsSection
+            id="users"
+            icon="users"
+            title="Users"
+            sub={usersError ? "couldn't load the list" : `${users.length} ${users.length === 1 ? "account" : "accounts"}`}
+          >
+            <UsersCard users={users} error={usersError} />
+          </SettingsSection>
         </div>
-        {isAdmin && (
-          <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-on-accent">
-            Admin
-          </span>
-        )}
-      </section>
-
-      <section className="rounded-2xl bg-card p-4">
-        <GoalsForm goals={goals} />
-      </section>
-
-      <section className="rounded-2xl bg-card p-4">
-        <PriorityLiftsForm picked={picked} choices={choices} />
-      </section>
-
-      {username && (
-        <section className="rounded-2xl bg-card p-4">
-          <PasswordForm username={username} />
-        </section>
       )}
-
-      {isAdmin && (
-        <section className="rounded-2xl bg-card p-4">
-          <InviteCard invites={(inviteRows ?? []) as InviteRow[]} />
-        </section>
-      )}
-
-      {isAdmin && (
-        <section className="rounded-2xl bg-card p-4">
-          <WaitlistCard entries={waitlist} error={waitlistError} />
-        </section>
-      )}
-
-      {isAdmin && (
-        <section className="rounded-2xl bg-card p-4">
-          <UsersCard users={users} error={usersError} />
-        </section>
-      )}
-
     </div>
   );
 }

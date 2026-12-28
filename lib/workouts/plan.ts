@@ -166,3 +166,19 @@ export function formatRest(
     ? `Rest ${minMinutes} min`
     : `Rest ${minMinutes}–${maxMinutes} min`;
 }
+
+/** Have you logged all of an exercise's sets? With no target sets, one logged set is enough. */
+export function exerciseDone(targetSets: number | null, loggedSets: number): boolean {
+  return loggedSets >= (targetSets ?? 1);
+}
+
+/** The exercise you're up to: the first one in the plan that isn't done yet, or null when all are. */
+export function nextExerciseId(
+  exercises: { id: string; target_sets: number | null }[],
+  sets: { exercise_id: string | null }[],
+): string | null {
+  const next = exercises.find(
+    (exercise) => !exerciseDone(exercise.target_sets, sets.filter((set) => set.exercise_id === exercise.id).length),
+  );
+  return next?.id ?? null;
+}

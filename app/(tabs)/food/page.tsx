@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import CaloriesCard from "@/components/CaloriesCard";
+import DayTotalsCard from "@/components/DayTotalsCard";
 import GoToToday from "@/components/GoToToday";
-import MacrosCard from "@/components/MacrosCard";
+import Icon from "@/components/Icon";
 import NutritionHeader from "@/components/NutritionHeader";
+import { Panel } from "@/components/ui";
 import WaterTracker from "@/components/WaterTracker";
 import { type WeekDay } from "@/components/WeekStrip";
 import { isValidDateKey, weekDays } from "@/lib/dates";
@@ -72,9 +73,11 @@ export default async function FoodPage({
         date={date}
         goal={goal}
         week={weekSummary}
-        calories={<CaloriesCard calories={totals.calories} goal={goal} status={status} />}
-        macros={
-          <MacrosCard
+        totals={
+          <DayTotalsCard
+            calories={totals.calories}
+            goal={goal}
+            status={status}
             macros={[
               { label: "Protein", grams: totals.protein_g, goal: macroGoals.protein },
               { label: "Carbs", grams: totals.carbs_g, goal: macroGoals.carbs },
@@ -88,9 +91,9 @@ export default async function FoodPage({
 
       <Link
         href={`/food/add?date=${date}`}
-        className="flex min-h-12 items-center justify-center rounded-lg bg-primary text-base font-semibold text-on-primary active:opacity-80"
+        className="flex min-h-12 items-center justify-center gap-1.5 rounded-lg bg-primary text-base font-medium text-on-primary active:opacity-80"
       >
-        + Log food
+        <Icon name="plus" size={18} /> Log food
       </Link>
 
       {entries.length === 0 ? (
@@ -103,12 +106,13 @@ export default async function FoodPage({
           if (items.length === 0) return null;
           const subtotal = items.reduce((sum, e) => sum + e.calories, 0);
           return (
-            <section key={meal}>
-              <div className="mb-2 flex items-baseline justify-between px-1">
-                <h2 className="text-sm font-semibold">{MEAL_LABELS[meal]}</h2>
-                <span className="text-sm text-muted">{fmt(subtotal)} kcal</span>
-              </div>
-              <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card">
+            <Panel
+              key={meal}
+              title={MEAL_LABELS[meal]}
+              icon="food"
+              action={<span className="font-mono text-xs text-muted">{fmt(subtotal)} kcal</span>}
+            >
+              <ul className="divide-y divide-border">
                 {items.map((entry) => (
                   <li key={entry.id}>
                     <Link
@@ -117,16 +121,16 @@ export default async function FoodPage({
                     >
                       <div className="min-w-0">
                         <p className="truncate text-base font-medium">{entry.name}</p>
-                        <p className="text-xs text-muted">
-                          P {entry.protein_g}g · C {entry.carbs_g}g · F {entry.fat_g}g
+                        <p className="font-mono text-xs text-muted">
+                          p {entry.protein_g} · c {entry.carbs_g} · f {entry.fat_g}
                         </p>
                       </div>
-                      <span className="shrink-0 text-base font-semibold">{fmt(entry.calories)}</span>
+                      <span className="shrink-0 font-mono text-sm">{fmt(entry.calories)}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-            </section>
+            </Panel>
           );
         })
       )}

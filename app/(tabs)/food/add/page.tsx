@@ -1,9 +1,10 @@
 import Link from "next/link";
 import GoToToday from "@/components/GoToToday";
+import { Tile } from "@/components/ui";
 import { formatFullDate, isValidDateKey } from "@/lib/dates";
 
 const cardClass =
-  "flex min-h-24 w-full items-center gap-4 rounded-2xl bg-card p-4 text-left active:opacity-80";
+  "flex min-h-16 w-full items-center gap-3 rounded-2xl bg-card px-4 py-3 text-left active:opacity-80";
 
 export default async function AddFoodPage({
   searchParams,
@@ -22,31 +23,25 @@ export default async function AddFoodPage({
 
       <div className="space-y-3">
         <Link href={`/food/saved?date=${date}`} className={cardClass}>
-          <span className="text-3xl" aria-hidden="true">
-            ⭐
-          </span>
+          <Tile icon="star" />
           <span>
-            <span className="block text-base font-semibold">Saved foods</span>
+            <span className="block text-base font-medium">Saved foods</span>
             <span className="block text-sm text-muted">Pick something you&apos;ve logged before</span>
           </span>
         </Link>
 
         <Link href={`/food/photo?date=${date}`} className={cardClass}>
-          <span className="text-3xl" aria-hidden="true">
-            📷
-          </span>
+          <Tile icon="camera" />
           <span>
-            <span className="block text-base font-semibold">Take a picture</span>
+            <span className="block text-base font-medium">Take a picture</span>
             <span className="block text-sm text-muted">AI estimates the calories and macros</span>
           </span>
         </Link>
 
         <Link href={`/food/describe?date=${date}`} className={cardClass}>
-          <span className="text-3xl" aria-hidden="true">
-            ✍️
-          </span>
+          <Tile icon="pencil" />
           <span>
-            <span className="block text-base font-semibold">Describe your food</span>
+            <span className="block text-base font-medium">Describe your food</span>
             <span className="block text-sm text-muted">Type it and AI estimates the numbers</span>
           </span>
         </Link>

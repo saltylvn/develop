@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Icon from "@/components/Icon";
 import { CARDIO, CARDIO_KINDS, type CardioKind } from "@/lib/cardio";
 import { defaultUnit, PLAN_UNITS, UNIT_LABELS, type CardioPlan, type PlanUnit } from "@/lib/cardioPlan";
 
@@ -23,18 +24,18 @@ export default function CardioPlanFields({ initial }: { initial: CardioPlan | nu
   }
 
   const segment = (selected: boolean) =>
-    `flex min-h-11 flex-col items-center justify-center rounded-lg text-sm font-semibold active:opacity-80 ${
+    `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-sm font-medium active:opacity-80 ${
       selected ? "bg-accent text-on-accent" : "text-muted"
     }`;
 
   return (
     <fieldset className="space-y-3 rounded-2xl bg-card p-4">
       <legend className="sr-only">Cardio plan</legend>
-      <p className="text-sm font-medium text-muted">Cardio plan</p>
+      <p className="eyebrow">Cardio plan</p>
       <input type="hidden" name="cardio_kind" value={kind} />
       <input type="hidden" name="cardio_unit" value={kind ? unit : ""} />
 
-      <div role="radiogroup" aria-label="Which cardio" className="grid grid-cols-4 gap-1 rounded-xl bg-background p-1">
+      <div role="radiogroup" aria-label="Which cardio" className="grid grid-cols-5 gap-1 rounded-xl bg-background p-1">
         {[...CARDIO_KINDS, ""].map((option) => (
           <button
             key={option || "none"}
@@ -46,7 +47,7 @@ export default function CardioPlanFields({ initial }: { initial: CardioPlan | nu
           >
             {option ? (
               <>
-                <span aria-hidden="true">{CARDIO[option as CardioKind].icon}</span>
+                <Icon name={option as CardioKind} size={18} />
                 {CARDIO[option as CardioKind].label}
               </>
             ) : (

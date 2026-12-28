@@ -11,19 +11,17 @@ const arrowClass = "flex h-11 w-8 shrink-0 items-center justify-center rounded-f
 // The top of the Nutrition page (opened from the Weight tab), laid out like the Fitness and Weight
 // tabs: a "Weight" link back, the page's stripe and title with "Today / Jump to today", then the
 // week calendar in a card (a ring per day, against your calorie goal; it also shows which day
-// you're on), then the day's calories card and the macros card.
+// you're on), then the day's calories and macros in one card.
 export default function NutritionHeader({
   date,
   goal,
   week,
-  calories,
-  macros,
+  totals,
 }: {
   date: string;
   goal: number | null;
   week: WeekDay[];
-  calories: ReactNode; // the CaloriesCard for this day (above the macros)
-  macros: ReactNode; // the MacrosCard for this day
+  totals: ReactNode; // the DayTotalsCard for this day
 }) {
   return (
     <header className="space-y-4">
@@ -52,9 +50,7 @@ export default function NutritionHeader({
         </Link>
       </div>
 
-      {calories}
-
-      {macros}
+      {totals}
     </header>
   );
 }

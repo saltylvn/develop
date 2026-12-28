@@ -9,10 +9,10 @@ export const REST_ACTIVITIES = ["walk", "bike", "yoga"] as const;
 export type RestActivity = (typeof REST_ACTIVITIES)[number];
 export type RestPlan = { activity: RestActivity; target: number | null };
 
-export const REST_ACTIVITY: Record<RestActivity, { icon: string; label: string; unit: "mi" | "min" }> = {
-  walk: { icon: "🚶", label: "Walk", unit: "mi" },
-  bike: { icon: "🚴", label: "Bike ride", unit: "mi" },
-  yoga: { icon: "🧘", label: "Yoga", unit: "min" },
+export const REST_ACTIVITY: Record<RestActivity, { label: string; unit: "mi" | "min" }> = {
+  walk: { label: "Walk", unit: "mi" },
+  bike: { label: "Bike ride", unit: "mi" },
+  yoga: { label: "Yoga", unit: "min" },
 };
 
 // The biggest target allowed: 100 miles, or 600 minutes of yoga.
@@ -50,10 +50,14 @@ export function restPlanFromRow(row: { rest_plan_activity?: unknown; rest_plan_t
   return parsed.ok ? parsed.plan : null;
 }
 
-/** "🚶 Walk · 2 mi", "🚴 Bike ride · 5 mi", "🧘 Yoga · 20 min", or "🧘 Yoga". */
+/** The plan's target on its own: "2 mi", "20 min", or null with no target. */
+export function restPlanAmount(plan: RestPlan): string | null {
+  return plan.target === null ? null : `${formatWeight(plan.target)} ${REST_ACTIVITY[plan.activity].unit}`;
+}
+
+/** "Walk · 2 mi", "Bike ride · 5 mi", "Yoga · 20 min", or "Yoga". */
 export function formatRestPlan(plan: RestPlan): string {
-  const { icon, label, unit } = REST_ACTIVITY[plan.activity];
-  return plan.target === null ? `${icon} ${label}` : `${icon} ${label} · ${formatWeight(plan.target)} ${unit}`;
+  return [REST_ACTIVITY[plan.activity].label, restPlanAmount(plan)].filter(Boolean).join(" · ");
 }
 
 /** The cardio log kind a completed plan is saved as: a bike ride counts as cycling. */
