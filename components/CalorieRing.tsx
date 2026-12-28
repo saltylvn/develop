@@ -8,8 +8,8 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 // The main number on the Nutrition page: calories eaten today inside a ring that
-// fills toward your daily goal. Orange while you're at or under the goal, red once
-// you're over it. With no goal set, the ring stays empty.
+// fills toward your daily goal. Sand while you're at or under the goal, solid black (white in
+// dark mode) once you're over it; the card beside it says so in words. With no goal set, the ring stays empty.
 export default function CalorieRing({
   calories,
   goal,
@@ -39,7 +39,7 @@ export default function CalorieRing({
           strokeLinecap="round"
           strokeDasharray={`${CIRCUMFERENCE * fraction} ${CIRCUMFERENCE}`}
           transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
-          className={status === "over" ? "stroke-danger" : "stroke-accent-2"}
+          className={status === "over" ? "stroke-foreground" : "stroke-accent"}
           style={{ opacity: fraction === 0 ? 0 : 1 }}
         />
       </svg>

@@ -4,7 +4,7 @@ import { goalProgress, type WeeklyGoals } from "@/lib/cardioGoals";
 
 // "This week" progress toward your weekly distance goals, shown on cardio and rest days.
 // Run, cycle and walk show up while they have a goal; swim shows once it has a goal
-// or you've swum this week, one compact line each. The bars are orange, and turn mint with a 🎯 once the goal is reached.
+// or you've swum this week, one compact line each. The bars are sand, with a check once the goal is reached.
 export default function WeeklyCardioGoals({
   totals,
   goals,
@@ -54,10 +54,10 @@ export default function WeeklyCardioGoals({
                 aria-valuenow={progress ? totals[kind] : undefined}
                 className="h-2 flex-1 overflow-hidden rounded-full bg-border"
               >
-                {progress && <div className={`h-full rounded-full ${progress.reached ? "bg-accent-3" : "bg-accent-2"}`} style={{ width: `${progress.percent}%` }} />}
+                {progress && <div className="h-full rounded-full bg-accent" style={{ width: `${progress.percent}%` }} />}
               </div>
               <p className="shrink-0 text-sm tabular-nums">
-                {progress?.reached && <span aria-label="Goal reached">🎯 </span>}
+                {progress?.reached && <span role="img" aria-label="Goal reached" className="font-semibold text-accent-ink">✓ </span>}
                 <span className="font-semibold">{formatDistance(totals[kind], unit)}</span>
                 {goal !== null && <span className="text-muted"> / {formatDistance(goal, unit)}</span>}
               </p>

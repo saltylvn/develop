@@ -46,7 +46,7 @@ export default function CoachRate({
             aria-pressed={picked === f}
             aria-label={f === "up" ? "Useful" : "Not useful"}
             className={`min-h-11 min-w-11 rounded-xl border text-lg active:opacity-70 disabled:opacity-60 ${
-              picked === f ? "border-coach bg-coach/10" : "border-border"
+              picked === f ? "border-accent bg-accent/10" : "border-border"
             }`}
           >
             {f === "up" ? "👍" : "👎"}

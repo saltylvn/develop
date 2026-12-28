@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { ARROW_HEAD, TREND } from "./iconShape";
 
 // The app icon, drawn in code (no image files): a minimal black and white design, just a
 // fine white trend line rising to an arrowhead (progress) on a solid black background.
@@ -15,9 +16,6 @@ import { ImageResponse } from "next/og";
 // Note: the image renderer only allows plain SVG tags inside <svg> (no React
 // fragments or custom components), so everything is wrapped in <g> groups.
 
-// The trend on a 512 x 512 canvas: up, a small dip, then up to the arrowhead.
-const TREND = "120,340 214,246 278,304 392,190";
-const ARROW_HEAD = "324,184 398,184 398,258";
 
 const LINE = "#ffffff";
 const BACKGROUND = "#000000";

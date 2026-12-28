@@ -20,7 +20,7 @@ export default async function EditFoodPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Edit food</h1>
+      <h1 className="text-2xl font-semibold">Edit food</h1>
       <FoodEntryForm entry={entry} defaultDate={entry.entry_date} />
       <DeleteEntryForm id={entry.id} entryDate={entry.entry_date} />
     </div>

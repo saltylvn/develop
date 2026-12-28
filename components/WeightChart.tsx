@@ -6,10 +6,10 @@ import { chartRange } from "@/lib/weightPlan";
 import { formatWeightLb } from "@/lib/weight";
 import type { WeighIn } from "@/lib/weightPlan";
 
-// A line chart of your weigh-ins (solid orange, with a soft orange fill under it and a small
+// A line chart of your weigh-ins (solid sand, with a soft sand fill under it and a small
 // dot on each weigh-in), from your first weigh-in (your start) to today, scaled to your
 // weights (chartRange), plus your target as a dashed gray line when it fits in that range.
-// Your latest weight is labeled on the chart. Touch or drag across it to see each weigh-in.
+// Your latest weight is a coral dot (where you are now), labeled on the chart. Touch or drag across it to see each weigh-in.
 
 const W = 340; // drawing size; the SVG scales to the card's width
 const H = 140; // the weigh-in card sits above the chart now, so it has room to be taller
@@ -62,7 +62,7 @@ export default function WeightChart({
   return (
     <figure className="space-y-1">
       <div className="flex min-h-5 items-baseline justify-between text-xs text-muted">
-        <figcaption className="font-medium">Your weigh-ins</figcaption>
+        <figcaption className="eyebrow">Your weigh-ins</figcaption>
         {shown && (
           <span className="tabular-nums">
             <span className="font-semibold text-foreground">{formatWeightLb(shown.pounds)} lb</span> · {shortDate(shown.date)}
@@ -82,8 +82,8 @@ export default function WeightChart({
       >
         <defs>
           <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--accent-2)" stopOpacity={0.22} />
-            <stop offset="1" stopColor="var(--accent-2)" stopOpacity={0} />
+            <stop offset="0" stopColor="var(--accent)" stopOpacity={0.22} />
+            <stop offset="1" stopColor="var(--accent)" stopOpacity={0} />
           </linearGradient>
         </defs>
 
@@ -133,10 +133,10 @@ export default function WeightChart({
         )}
 
         <path d={area} fill={`url(#${fillId})`} />
-        <path d={line} fill="none" stroke="var(--accent-2)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line} fill="none" stroke="var(--accent)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         {/* A small dot on every weigh-in (left off when there are lots, to keep the line clean). */}
         {logs.length <= MAX_DOTS &&
-          logs.map((l) => <circle key={l.date} cx={x(l.date)} cy={y(l.pounds)} r={2} fill="var(--accent-2)" />)}
+          logs.map((l) => <circle key={l.date} cx={x(l.date)} cy={y(l.pounds)} r={2} fill="var(--accent)" />)}
 
         {shown && (
           <line
@@ -151,15 +151,16 @@ export default function WeightChart({
         {/* The latest weigh-in (or the one you're touching): a dot with a soft halo, and its weight above it. */}
         {(shown ? [shown] : [latest]).map((l) => (
           <g key={l.date}>
-            <circle cx={x(l.date)} cy={y(l.pounds)} r={10} fill="var(--accent-2)" fillOpacity={0.15} />
-            <circle cx={x(l.date)} cy={y(l.pounds)} r={5} fill="var(--accent-2)" stroke="var(--card)" strokeWidth={2} />
+            <circle cx={x(l.date)} cy={y(l.pounds)} r={10} fill="var(--now)" fillOpacity={0.15} />
+            <circle cx={x(l.date)} cy={y(l.pounds)} r={5} fill="var(--now)" stroke="var(--card)" strokeWidth={2} />
             {!shown && (
               <text
                 x={Math.min(x(l.date), W - PAD.right - 14)}
                 y={Math.max(y(l.pounds) - 12, 11)}
                 textAnchor="middle"
                 fontSize={11}
-                fontWeight={700}
+                fontWeight={500}
+                fontFamily="var(--font-mono)"
                 fill="var(--foreground)"
               >
                 {formatWeightLb(l.pounds)}

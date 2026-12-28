@@ -1,16 +1,19 @@
 import { redirect } from "next/navigation";
-import CoachButton from "@/components/CoachButton";
 import GoToToday from "@/components/GoToToday";
 import PlanPicks from "@/components/PlanPicks";
 import PlanSeen from "@/components/PlanSeen";
-import SettingsGear from "@/components/SettingsGear";
+import { PageHead, Stripe } from "@/components/ui";
+import WeekSetup from "@/components/WeekSetup";
 import { demoPlans } from "@/lib/coach";
 import { formatShortDate, isValidDateKey } from "@/lib/dates";
 import { isDemoEmail } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
+import { weekPlanPath } from "@/lib/workouts/plan";
 import { loadCoachPlans } from "@/lib/workouts/queries";
+import { loadWorkoutDays } from "@/lib/workouts/seed";
 
-// The Plan tab: the workout plans your coach found for you to consider. The newest set is open at
+// The Plan tab: your week (which days you lift and do cardio) on top, then the workout plans
+// your coach found for you to consider. The newest set is open at
 // the top; the earlier ones are folded up underneath (tap one to open it). The coach (the Raspberry
 // Pi agent) looks for new ones on Wednesdays and Sundays; the app only reads and shows them.
 export default async function PlanPage({
@@ -28,24 +31,31 @@ export default async function PlanPage({
   if (!data?.claims.sub) redirect("/login");
   // The demo account never gets real plans from the coach, so it shows fixed samples.
   const demo = isDemoEmail(data.claims.email, process.env.DEMO_EMAIL);
-  const plans = demo ? demoPlans(date) : await loadCoachPlans(supabase, date);
+  // Your week's days and the coach's picks, in one trip to the database.
+  const [days, plans] = await Promise.all([
+    loadWorkoutDays(supabase, data.claims.sub),
+    demo ? demoPlans(date) : loadCoachPlans(supabase, date),
+  ]);
   const [latest, ...earlier] = plans;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <header className="space-y-4">
-        {/* The same three columns as the other tabs: title, the Coach button centered, ⚙️ on the right. */}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center">
-          <h1 className="text-2xl font-bold">Plan</h1>
-          <CoachButton />
-          <div className="justify-self-end">
-            <SettingsGear />
-          </div>
-        </div>
+        <Stripe label="Plan" />
+        <PageHead title="Plan" sub={formatShortDate(date)} />
         <p className="text-sm text-muted">
           Workout plans your coach found for you to consider. New ones arrive on Wednesdays and Sundays.
         </p>
       </header>
+
+      {/* Your week: which days are lifting and cardio days (the rest are rest days), with a link to
+          each day's exercises. Set here, shown on the Fitness calendar. */}
+      <section aria-labelledby="your-week" className="space-y-2">
+        <h2 id="your-week" className="eyebrow px-1">
+          Your week
+        </h2>
+        <WeekSetup days={days} editPlanHref={weekPlanPath(date)} />
+      </section>
 
       {!latest ? (
         <section className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">

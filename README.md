@@ -6,7 +6,9 @@
 
 [![CI](https://github.com/saltylvn/develop-wellness-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/saltylvn/develop-wellness-tracker/actions/workflows/ci.yml)
 
-![DEVELOP, in the app's own dark theme: the Coach window in the live demo on an iPhone, the coach agent's run from Postgres to the Raspberry Pi, Gemini, a checker and the Coach window, a plain-text summary of how it is built (food logging, speed, database access, link safety, evals, built with Claude Code), and four numbers: 434 app tests plus 89 on the agent, 18/18 tables with row-level security, about 2 s per photo estimate and $0 a month to run the coach](docs/linkedin/DEVELOP-project-4x3.png)
+![DEVELOP, in the app's earlier dark theme (before the December 2026 redesign): the Coach window in the live demo on an iPhone, the coach agent's run from Postgres to the Raspberry Pi, Gemini, a checker and the Coach window, a plain-text summary of how it is built (food logging, speed, database access, link safety, evals, built with Claude Code), and four numbers: 434 app tests plus 89 on the agent, 18/18 tables with row-level security, about 2 s per photo estimate and $0 a month to run the coach](docs/linkedin/DEVELOP-project-4x3.png)
+
+> This image and the phone screenshots below were made before the December 2026 redesign (black and white with coral and sand, a new tab order, no streaks). They show the earlier orange look and an earlier test count, and have not been re-rendered yet.
 
 ## At a glance
 
@@ -16,27 +18,27 @@
 | **What I built** | One phone app for all three: a meal photo becomes editable calories and macros in about 2 seconds, workouts are planned for the week and ticked off on the day, and weight is tracked against a goal with a projected date. |
 | **Outcome** | In daily use since October 2026. Runs entirely on free tiers, **$0 a month** including the AI coach. AI estimates went from up to 12.5 s to **1.3–2.5 s**. |
 | **Risk and cost controls** | Invite-only, at most 25 accounts, 40 AI requests per person per day, all enforced in the database rather than in app code. |
-| **Engineering proof** | **434** automated tests, row-level security on **18 of 18** tables (checked on a real Postgres in CI), 34 versioned migrations, a strict per-request CSP, and 5 written decision records. |
+| **Engineering proof** | **445** automated tests, row-level security on **18 of 18** tables (checked on a real Postgres in CI), 34 versioned migrations, a strict per-request CSP, and 5 written decision records. |
 | **Try it** | [Live demo](https://wellness-tracker-virid.vercel.app): tap **Try the demo** for a full sample account, no sign-up. |
 
 **Contents:** [What it does](#what-it-does) · [Screens](#screens) · [How it's built](#how-its-built) · [AI features](#ai-features) · [The coach](#the-coach) · [Security](#security) · [Quality](#quality) · [Engineering decisions](#engineering-decisions) · [Running locally](#running-locally)
 
 ## What it does
 
-- **Weight:** daily weigh-ins on scroll wheels, start / current / target with a progress bar, a hand-built SVG chart from your starting date to today, weekly pace, weeks to go and a projected goal date, and a weekly weight-loss streak.
-- **Fitness:** a week calendar drives the page. Toggle which days are for lifting, cardio, both or rest.
+- **Weight:** daily weigh-ins on scroll wheels, start / current / target with a progress bar, a hand-built SVG chart from your starting date to today, weekly pace, weeks to go and a projected goal date.
+- **Fitness:** a week calendar drives the page, with a ring on every day you trained. Which days are for lifting, cardio, both or rest is set on the Plan tab.
   - **Lifting:** your own exercises with sets and rep ranges, supersets, rest reminders, weight / reps or timed sets on scroll wheels, and your PR on every card. Up to three "priority lifts" sit at the top with their PRs.
   - **Cardio and recovery:** plan a run, ride, swim or walk (or a walk, bike ride or yoga on rest days) with a target, then tick **Completed**; distances convert to count toward weekly goals.
-  - A gym check-in barcode, read from a screenshot in the browser and redrawn on the server.
-- **Plan:** the third tab holds the workout plans the coach finds for you to consider: on **Wednesdays and Sundays**, 2 to 5 articles from fitness publishers, each with a link, a summary and how it would fit your week, with 👍/👎. The newest set is open at the top, earlier ones fold up underneath, and a dot on the tab says when new ones are in.
+  - A gym check-in barcode at the top of the page, read from a screenshot in the browser and redrawn on the server.
+- **Plan:** the first tab is where the week is set: four rows of day toggles, Lift, Cycle, Run and Swim (a day can lift and have one cardio; a day with nothing on is a rest day). Under it are the workout plans the coach finds for you to consider: on **Wednesdays and Sundays**, 2 to 5 articles from fitness publishers, each with a link, a summary and how it would fit your week, with 👍/👎. The newest set is open at the top, earlier ones fold up underneath, and a dot on the tab says when new ones are in.
 - **Nutrition** (opened from the Weight tab): add food by **photo** or **description** and Google Gemini estimates calories, protein, carbs and fat (always editable before saving); a calorie ring, macro goals, water tracking and a saved-foods library.
-- **Streaks** for workouts and food, plus a daily sunshine log.
+- A daily sunshine log. (Streaks for workouts, food and weight were removed in December 2026 in favor of a calmer layout; the rings on the week calendars stay.)
 - **Coach:** a **Coach** button at the top of every tab drops down a short coaching note each morning (yesterday vs plan, the week so far, today's focus) and a weekly review every Sunday, with 👍/👎. The workout plans it finds go to the **Plan** tab. Everything is written by an AI agent on a Raspberry Pi 5 at home (see [The coach](#the-coach)).
 - **Accounts:** Google sign-in or username and password, invite-only sign-up, a wait-list offered only when a login is refused, and an admin view to text invites (to wait-list people directly) and see users.
 
 ## Screens
 
-Real screenshots from the live demo on an iPhone 15 Pro, in dark mode (the app follows the phone's light or dark setting).
+Real screenshots from the live demo on an iPhone 15 Pro, in dark mode (the app follows the phone's light or dark setting). They were taken before the December 2026 redesign, so they still show the earlier orange look, the streak cards and the old tab order; new ones are to come.
 
 | Weight | Fitness | Coach and Plan | Nutrition |
 | :---: | :---: | :---: | :---: |
@@ -45,16 +47,16 @@ Real screenshots from the live demo on an iPhone 15 Pro, in dark mode (the app f
 
 ## Progress: v1.0 → today
 
-DEVELOP v1.0 shipped in October 2026. The `v2.0` tag marks the November redesign; the app has kept shipping since (the Raspberry Pi coach, the Plan tab and the current palette).
+DEVELOP v1.0 shipped in October 2026. The `v2.0` tag marks the November redesign; the app has kept shipping since (the Raspberry Pi coach, the Plan tab, and the December black-and-white look).
 
 | | v1.0 | Today |
 | --- | --- | --- |
-| Design | Dark theme with green accents | Black and white with orange, purple and mint accents, light and charcoal dark themes, the same layout on every tab, a new app icon |
-| Weight | Weigh-ins, chart and an AI coaching note | A chart from your chosen starting date to today, a weekly loss streak, and bold progress; the AI note was removed as low value |
-| Fitness | Weekly plan, set logging, cardio | Plus priority lifts with PRs, planned cardio and recovery days you tick off, timed sets, weekly walking goals and a gym barcode |
+| Design | Dark theme with green accents | Black and white first, with two accent colors that each mean one thing everywhere: coral for where you are and what's next, sand for progress and done. Light and near-black dark themes, Inter, Manrope and Source Code Pro, slightly smaller text so more fits on a screen, line icons, a top bar and the same layout on every tab, a new app icon |
+| Weight | Weigh-ins, chart and an AI coaching note | A one-tap weigh-in row, a progress panel with start / current / target, and a chart from your chosen starting date to today; the AI note was removed as low value |
+| Fitness | Weekly plan, set logging, cardio | Plus a week planner with lifting, cycling, running and swimming days, priority lifts with PRs, planned cardio and recovery days you tick off, timed sets, weekly walking goals and a gym barcode |
 | Accounts | Google sign-in and a demo | Plus username and password, invite-only sign-up enforced in the database, and an admin view to text invites and see users |
 | Coach | None | A Python agent on a Raspberry Pi writes a daily note, a weekly review and twice-weekly workout picks, shown in the Coach window and the Plan tab |
-| Engineering | 232 tests, 13 tables, 21 RLS policies | 434 tests (including the database rules on a real Postgres), 18 tables, all with RLS (28 policies), 5 decision records, MIT license |
+| Engineering | 232 tests, 13 tables, 21 RLS policies | 445 tests (including the database rules on a real Postgres), 18 tables, all with RLS (28 policies), 5 decision records, MIT license |
 
 <details>
 <summary>v1.0 screenshots</summary>
@@ -124,14 +126,14 @@ An always-on **Raspberry Pi 5** at home writes the coaching notes. The agent's c
 
 ## Quality
 
-- **434 automated tests** (Vitest). Most cover the pure logic: streaks, goal and weight-plan math, chart ranges, AI reply validation, the model race (slow model gets a backup, failures hand off, time budget), the Content Security Policy, account and invite rules, cardio unit conversion, the database helpers (against a shared fake Supabase client), and more.
+- **445 automated tests** (Vitest). Most cover the pure logic: goal and weight-plan math, the week planner, color contrast in both themes, chart ranges, AI reply validation, the model race (slow model gets a backup, failures hand off, time budget), the Content Security Policy, account and invite rules, cardio unit conversion, the database helpers (against a shared fake Supabase client), and more.
 - **The database rules are tested on a real Postgres.** Every migration is applied in order to an in-memory Postgres ([PGlite](https://pglite.dev)) with a small stand-in for Supabase's auth schema, then tests check that row-level security is on for every table and keeps each person's rows private, that sign-up refuses missing, used and expired invite codes (and accepts an armed one for Google), that only the admin can list users or create invites, the 25-account cap, the wait-list (visitors can join but never read it or flood it), the AI daily limit, that the shared demo login can't be changed, that the coach's two logins can't reach anything beyond their one function each, that workout links off the allowlist are refused, and exactly which functions each API role may call ([`supabase/tests/`](supabase/tests/)). They run in about a second on every pull request.
 - **A performance test** times the Fitness page's data loading against a simulated 50 ms database and fails if a day takes more than 2 round trips.
 - **CI on every pull request** (about 30 seconds): package signature check, dependency audit, ESLint, TypeScript type check and all tests, plus Vercel's preview build. Both must pass before anything merges.
 
 ## Engineering decisions
 
-- **Dates are local calendar days, not UTC timestamps.** A meal logged at 11 pm counts for that day, so daily totals and streaks don't break at midnight.
+- **Dates are local calendar days, not UTC timestamps.** A meal logged at 11 pm counts for that day, so daily totals and the week calendars don't break at midnight.
 - **Pure logic lives in `lib/` with tests;** pages and components stay thin.
 - **Rules live in the database.** Permissions (RLS), invite-only sign-up (a trigger), the account cap and the AI limit (functions under a lock) can't be bypassed by a bug in a route.
 - **Race, don't wait.** Free AI models are sometimes overloaded, so a slow request gets a backup instead of a long timeout. The race is a small generic function with its own tests, separate from the Google SDK, and the provider sits behind one file (`lib/ai/gemini.ts`).
@@ -151,10 +153,10 @@ Longer write-ups of these choices are in [`docs/decisions/`](docs/decisions/):
 ## Project layout
 
 ```
-app/                 routes: the three tabs in app/(tabs)/ (weight, workouts, plan), food, settings,
+app/                 routes: the three tabs in app/(tabs)/ (plan, workouts, weight), food, settings,
                      login, auth callback and the AI estimate route (app/api/estimate-food)
 components/          UI pieces; "use client" only where something is interactive
-lib/                 pure logic with a test file next to each (streaks, weight plan, cardio, CSP, invites…)
+lib/                 pure logic with a test file next to each (weight plan, cardio, theme contrast, CSP, invites…)
 lib/ai/              the Gemini provider (one file), the model race, reply validation, the daily limit
 lib/workouts/        the Fitness page's data loading (two round trips, timed by a test) and plan logic
 lib/supabase/        server-only Supabase clients and cookie security
@@ -191,7 +193,7 @@ Requires Node.js 24 (see [`.nvmrc`](.nvmrc)) and a free [Supabase](https://supab
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | All 434 tests, including the database rules on PGlite (about 5 s, no Supabase needed) |
+| `npm test` | All 445 tests, including the database rules on PGlite (about 5 s, no Supabase needed) |
 | `npm run lint` | ESLint |
 | `npx tsc --noEmit` | TypeScript type check |
 | `npm run build` | Production build |
@@ -204,9 +206,9 @@ Requires Node.js 24 (see [`.nvmrc`](.nvmrc)) and a free [Supabase](https://supab
 
 ## Roadmap
 
-Shipped: PWA shell and deploy, sign-in (Google, username and password, invite-only), food log with macro goals, AI text and photo estimates, streaks, workouts with PRs and priority lifts, planned cardio and recovery days, water and sunshine logs, the Weight tab with a chart and goal date, an admin view, and the coach with daily notes, weekly reviews and twice-weekly workout picks from a Raspberry Pi agent, shown on their own Plan tab.
+Shipped: PWA shell and deploy, sign-in (Google, username and password, invite-only), food log with macro goals, AI text and photo estimates, workouts with PRs and priority lifts, planned cardio and recovery days, water and sunshine logs, the Weight tab with a chart and goal date, an admin view, and the coach with daily notes, weekly reviews and twice-weekly workout picks from a Raspberry Pi agent, shown on the Plan tab, a week planner there for lifting, cycling, running and swimming days, and the first part of a black-and-white redesign (two accent colors, a top bar, line icons, smaller text). Streaks shipped early on and were removed in December 2026 in favor of a calmer layout.
 
-Next: real-iPhone testing of photo logging and the scroll wheels, integration tests for the server actions, and a "last note is N days old" warning in the coach window when a scheduled run fails.
+Next: the rest of the redesign (the Fitness page's exercise cards and Settings), new screenshots and showcase images in the new look, real-iPhone testing of photo logging and the scroll wheels, integration tests for the server actions, and a "last note is N days old" warning in the coach window when a scheduled run fails.
 
 ## License
 

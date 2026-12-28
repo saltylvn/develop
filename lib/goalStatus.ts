@@ -1,6 +1,6 @@
 // Drives the color of the date circle.
-//  - "under": at or below the daily calorie goal -> orange
-//  - "over":  above the goal                     -> red
+//  - "under": at or below the daily calorie goal -> sand ring
+//  - "over":  above the goal                     -> dashed ring
 //  - "none":  no goal set yet                    -> neutral grey
 export type GoalStatus = "under" | "over" | "none";
 

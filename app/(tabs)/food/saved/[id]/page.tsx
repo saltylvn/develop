@@ -29,7 +29,7 @@ export default async function EditSavedFoodPage({
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Edit saved food</h1>
+      <h1 className="text-2xl font-semibold">Edit saved food</h1>
       <SavedFoodForm food={food} date={date} />
       <DeleteSavedFoodForm id={food.id} date={date} />
     </div>

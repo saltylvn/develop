@@ -1,10 +1,7 @@
 /* Showcase images, dark theme: the app's own dark tokens (app/globals.css) and its own fonts (app/fonts). */
 @font-face{font-family:"Inter";src:url("../../app/fonts/inter-latin.woff2") format("woff2");font-weight:100 900}
-@font-face{font-family:"Inter Display";src:url("../../app/fonts/inter-display-500.woff2") format("woff2");font-weight:500}
-@font-face{font-family:"Inter Display";src:url("../../app/fonts/inter-display-600.woff2") format("woff2");font-weight:600}
-@font-face{font-family:"Inter Display";src:url("../../app/fonts/inter-display-700.woff2") format("woff2");font-weight:700 800}
-@font-face{font-family:"JetBrains Mono";src:url("../../app/fonts/jetbrains-mono-400.woff2") format("woff2");font-weight:400}
-@font-face{font-family:"JetBrains Mono";src:url("../../app/fonts/jetbrains-mono-500.woff2") format("woff2");font-weight:500 700}
+@font-face{font-family:"Inter Display";src:url("../../app/fonts/manrope-latin.woff2") format("woff2");font-weight:500 700}
+@font-face{font-family:"JetBrains Mono";src:url("../../app/fonts/source-code-pro-latin.woff2") format("woff2");font-weight:400 500}
 :root{--bg:#1e1e20;--card:#28282a;--card-2:#323235;--ink:#ededed;--muted:#a8a8ad;--line:#38383b;--line-strong:#48484c;--accent:#ffac60;--mint:#88e1d1;--accent-soft:rgba(255,172,96,.12);--accent-line:rgba(255,172,96,.45);}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg)}

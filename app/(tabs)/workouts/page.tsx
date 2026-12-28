@@ -45,7 +45,7 @@ export default async function WorkoutsPage({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <FitnessHeader
         date={date}
         days={days}
@@ -56,8 +56,8 @@ export default async function WorkoutsPage({
 
 
       <section className="space-y-1">
-        {/* The selected day, large and orange, so it's easy to see which day you're on. */}
-        <h2 className="text-2xl font-bold">
+        {/* The selected day, large, so it's easy to see which day you're on. */}
+        <h2 className="text-2xl font-semibold">
           <span className="text-accent-ink">{formatWeekday(date)}</span>
           {today ? (
             <span className="text-lg font-semibold text-muted"> · {dayTitle(today)}</span>
@@ -78,8 +78,8 @@ export default async function WorkoutsPage({
           <p className="text-base font-semibold">Build your weekly plan</p>
           <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
             <li>
-              In <span className="font-medium text-foreground">Your week</span> above, tap the days you lift and the
-              days you do cardio. Days left off are rest days.
+              On the <span className="font-medium text-foreground">Plan</span> tab, under Your week, tap the days you
+              lift and the days you do cardio. Days left off are rest days.
             </li>
             <li>
               On each lifting day, tap <span className="font-medium text-foreground">Edit plan</span> to name the

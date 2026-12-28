@@ -33,7 +33,7 @@ const WheelRow = memo(function WheelRow({
       aria-selected={selected}
       onClick={() => onPick(index)}
       className={`flex snap-center snap-always items-center justify-center tabular-nums ${
-        selected ? "text-2xl font-bold" : "text-lg text-muted"
+        selected ? "text-2xl font-semibold" : "text-lg text-muted"
       }`}
       style={{ height: ITEM_HEIGHT }}
     >

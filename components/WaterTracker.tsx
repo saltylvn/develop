@@ -39,13 +39,13 @@ export default function WaterTracker({ date, totalOz }: { date: string; totalOz:
               <li
                 key={oz}
                 aria-label={`Step ${index + 1}, ${oz} ounces${progress.steps > index ? ", done" : ""}`}
-                className={`h-1.5 flex-1 rounded-full ${progress.steps > index ? (progress.goalReached ? "bg-accent-3" : "bg-accent-2") : "bg-border"}`}
+                className={`h-1.5 flex-1 rounded-full ${progress.steps > index ? "bg-accent" : "bg-border"}`}
               />
             ))}
           </ol>
           <p className="mt-1 text-xs tabular-nums text-muted">
             <span className="font-medium text-foreground">{progress.total}</span> / {DAILY_WATER_OZ} oz
-            {progress.goalReached && <span className="ml-1.5 font-medium text-accent-3-ink">🎉 goal</span>}
+            {progress.goalReached && <span className="ml-1.5 font-medium text-accent-ink">✓ goal</span>}
           </p>
         </div>
 

@@ -18,7 +18,7 @@ export async function ensureStartingPlan(supabase: SupabaseClient, userId: strin
 // is your first visit.
 export async function loadWorkoutDays(supabase: SupabaseClient, userId: string): Promise<WorkoutDay[]> {
   const load = async () =>
-    ((await supabase.from("workout_days").select("id, weekday, kind, title").order("weekday")).data ??
+    ((await supabase.from("workout_days").select("id, weekday, kind, title, cardio_plan_kind").order("weekday")).data ??
       []) as WorkoutDay[];
 
   const days = await load();

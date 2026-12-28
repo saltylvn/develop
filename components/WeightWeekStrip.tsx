@@ -1,18 +1,18 @@
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import WorkoutWeekStrip from "@/components/WorkoutWeekStrip";
 import { addDays, weekDays } from "@/lib/dates";
 
-const arrowClass =
-  "flex h-11 w-11 items-center justify-center rounded-full text-2xl text-muted active:bg-card";
+const arrowClass = "flex h-11 w-8 shrink-0 items-center justify-center rounded-full text-muted active:bg-card-2";
 
-// A small week calendar for the Weight tab, like the Fitness one: Monday to Sunday with an
-// orange ring on every day you weighed in. Tap a day to weigh in for it; the arrows move a week.
+// A small week calendar for the Weight tab, like the Fitness one: Monday to Sunday with a
+// sand ring on every day you weighed in. Tap a day to weigh in for it; the arrows move a week.
 export default function WeightWeekStrip({ date, logged }: { date: string; logged: string[] }) {
   const done = new Set(logged);
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center rounded-2xl bg-card px-0.5">
       <Link href={`/weight?date=${addDays(date, -7)}`} aria-label="Previous week" className={arrowClass}>
-        ‹
+        <Icon name="chevronLeft" />
       </Link>
       <div className="min-w-0 flex-1">
         <WorkoutWeekStrip
@@ -23,7 +23,7 @@ export default function WeightWeekStrip({ date, logged }: { date: string; logged
         />
       </div>
       <Link href={`/weight?date=${addDays(date, 7)}`} aria-label="Next week" className={arrowClass}>
-        ›
+        <Icon name="chevronRight" />
       </Link>
     </div>
   );

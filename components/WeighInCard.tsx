@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
+import { Tile } from "@/components/ui";
 import WheelPicker from "@/components/WheelPicker";
 import { deleteWeight, saveWeight } from "@/app/(tabs)/weight/actions";
 import { formatDayNumber, formatShortMonth } from "@/lib/dates";
@@ -16,8 +17,8 @@ import {
 } from "@/lib/weight";
 import type { WeighIn } from "@/lib/weightPlan";
 
-// Today's weigh-in on the Weight tab: just an orange "Weigh in" button and a small status
-// line. Tapping the button slides up a log window with the pounds and tenths wheels and a
+// Today's weigh-in on the Weight tab: one row with your last number and a "Weigh in" button
+// (once you've weighed in: a sand check, the number, Remove and Change). Tapping the button slides up a log window with the pounds and tenths wheels and a
 // Save button (the numbers stay out of sight until you weigh in). Saving again the same day
 // just changes the number.
 export default function WeighInCard({
@@ -63,39 +64,44 @@ export default function WeighInCard({
   }
 
   return (
-    <section aria-label="Weigh-in" className="space-y-1 rounded-2xl bg-card px-4 py-3">
-      {/* The button opens the log window (it names the card, so there's no separate title). */}
-      <button
-        type="button"
-        onClick={openSheet}
-        className="min-h-11 w-full rounded-lg bg-primary text-base font-semibold text-on-primary active:opacity-80"
-      >
-        {saved !== null ? "✓ Weighed in" : "Weigh in"}
-      </button>
-
-      {/* A small status line: today's weigh-in (with Remove), or your last one. */}
-      <p className="flex items-center justify-center gap-2 text-xs text-muted">
-        <span className="truncate">
-          {saved !== null
-            ? `Logged: ${formatWeightLb(saved)} lb`
-            : latest
-              ? `Last: ${formatWeightLb(latest.pounds)} lb on ${formatShortMonth(latest.date)} ${formatDayNumber(latest.date)}`
-              : "No weigh-ins yet"}
-        </span>
+    <section aria-label="Weigh-in" className="rounded-2xl bg-card px-4 py-2.5">
+      {/* One row: what it is and your last number on the left, the one main button on the right. */}
+      <div className="flex items-center gap-3">
+        <Tile icon={saved !== null ? "check" : "weight"} done={saved !== null} />
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-medium">{saved !== null ? "Weighed in" : "Weigh in"}</p>
+          <p className="truncate font-mono text-xs text-muted">
+            {saved !== null
+              ? `${formatWeightLb(saved)} lb`
+              : latest
+                ? `last: ${formatWeightLb(latest.pounds)} lb, ${formatShortMonth(latest.date)} ${formatDayNumber(latest.date)}`
+                : "no weigh-ins yet"}
+          </p>
+        </div>
         {saved !== null && (
           <button
             type="button"
             onClick={() => run(() => deleteWeight(date), "Removed.")}
             disabled={pending}
-            className="min-h-8 shrink-0 font-medium text-danger active:opacity-70 disabled:opacity-60"
+            className="min-h-11 shrink-0 px-1 text-sm font-medium text-danger active:opacity-70 disabled:opacity-60"
           >
             Remove
           </button>
         )}
-      </p>
+        {/* Black until you've weighed in (the one thing to do here); an outline once it's done. */}
+        <button
+          type="button"
+          onClick={openSheet}
+          className={`min-h-11 shrink-0 rounded-lg px-4 text-sm font-medium active:opacity-80 ${
+            saved !== null ? "border border-border-strong" : "bg-primary text-on-primary"
+          }`}
+        >
+          {saved !== null ? "Change" : "Weigh in"}
+        </button>
+      </div>
 
       {message && !open && (
-        <p role={message.ok ? "status" : "alert"} className={`text-center text-xs ${message.ok ? "text-accent-ink" : "text-danger"}`}>
+        <p role={message.ok ? "status" : "alert"} className={`pt-1 text-center text-xs ${message.ok ? "text-accent-ink" : "text-danger"}`}>
           {message.text}
         </p>
       )}
@@ -103,8 +109,8 @@ export default function WeighInCard({
       <BottomSheet open={open} onClose={() => setOpen(false)} label="Weigh in">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-xl font-bold">Weigh in</h2>
-            <p className="text-sm text-muted">
+            <h2 className="text-xl font-semibold">Weigh in</h2>
+            <p className="font-mono text-xs text-muted">
               {formatShortMonth(date)} {formatDayNumber(date)}
               {latest && saved === null && ` · last ${formatWeightLb(latest.pounds)} lb`}
             </p>

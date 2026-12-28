@@ -46,7 +46,7 @@ export default async function EditPlanPage({
     <div className="space-y-4">
       <div>
         <BackButton fallback={afterDayEditPath(from, date)} />
-        <h1 className="text-2xl font-bold">Edit {dayTitle(day)}</h1>
+        <h1 className="text-2xl font-semibold">Edit {dayTitle(day)}</h1>
         <p className="text-sm text-muted">
           {rest && "Pick an easy recovery activity and, if you like, a target. On the day, tick Completed to log it. "}
           {cardio && "Pick the cardio you'll do and how far. On the day, tick Completed to log it. "}
