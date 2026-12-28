@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Icon from "@/components/Icon";
 import FoodEntryForm from "@/components/FoodEntryForm";
 import type { AiEstimate } from "@/lib/ai/nutrition";
 import { resizeImageToJpeg } from "@/lib/resizeImage";
@@ -167,7 +168,7 @@ export default function AiEstimateFlow({ mode, date }: Props) {
             onClick={() => fileInput.current?.click()}
             className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-border text-base font-medium active:opacity-80 disabled:opacity-60"
           >
-            <span aria-hidden="true">📷</span>
+            <Icon name="camera" size={18} />
             {photo ? "Choose a different photo" : "Take or choose a photo"}
           </button>
         </div>

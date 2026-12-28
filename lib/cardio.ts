@@ -5,11 +5,11 @@ export type CardioKind = (typeof CARDIO_KINDS)[number];
 export type DistanceUnit = "mi" | "yd";
 
 // Run, cycle and walk are in miles; swim is in yards.
-export const CARDIO: Record<CardioKind, { label: string; icon: string; unit: DistanceUnit }> = {
-  run: { label: "Run", icon: "🏃", unit: "mi" },
-  cycle: { label: "Cycle", icon: "🚴", unit: "mi" },
-  swim: { label: "Swim", icon: "🏊", unit: "yd" },
-  walk: { label: "Walk", icon: "🚶", unit: "mi" },
+export const CARDIO: Record<CardioKind, { label: string; unit: DistanceUnit }> = {
+  run: { label: "Run", unit: "mi" },
+  cycle: { label: "Cycle", unit: "mi" },
+  swim: { label: "Swim", unit: "yd" },
+  walk: { label: "Walk", unit: "mi" },
 };
 
 // One logged cardio session, as shown in the list on a cardio day.

@@ -45,12 +45,12 @@ describe("planFromRow", () => {
 
 describe("formatCardioPlan", () => {
   it("shows the icon, kind, and target with its unit", () => {
-    expect(formatCardioPlan({ kind: "run", target: 3, unit: "mi" })).toBe("🏃 Run · 3 mi");
-    expect(formatCardioPlan({ kind: "run", target: 5, unit: "km" })).toBe("🏃 Run · 5 km");
-    expect(formatCardioPlan({ kind: "swim", target: 1000, unit: "yd" })).toBe("🏊 Swim · 1,000 yd");
-    expect(formatCardioPlan({ kind: "swim", target: 1500, unit: "m" })).toBe("🏊 Swim · 1,500 m");
-    expect(formatCardioPlan({ kind: "cycle", target: 45, unit: "min" })).toBe("🚴 Cycle · 45 min");
-    expect(formatCardioPlan({ kind: "cycle", target: null, unit: "mi" })).toBe("🚴 Cycle");
+    expect(formatCardioPlan({ kind: "run", target: 3, unit: "mi" })).toBe("Run · 3 mi");
+    expect(formatCardioPlan({ kind: "run", target: 5, unit: "km" })).toBe("Run · 5 km");
+    expect(formatCardioPlan({ kind: "swim", target: 1000, unit: "yd" })).toBe("Swim · 1,000 yd");
+    expect(formatCardioPlan({ kind: "swim", target: 1500, unit: "m" })).toBe("Swim · 1,500 m");
+    expect(formatCardioPlan({ kind: "cycle", target: 45, unit: "min" })).toBe("Cycle · 45 min");
+    expect(formatCardioPlan({ kind: "cycle", target: null, unit: "mi" })).toBe("Cycle");
   });
 });
 

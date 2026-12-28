@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
+import Icon from "@/components/Icon";
 import WheelPicker from "@/components/WheelPicker";
 import { deleteSunshine, saveSunshine } from "@/app/(tabs)/workouts/sunshine-actions";
 import { reachedSunshineGoal, sunshineRowText, SUNSHINE_MINUTE_OPTIONS, wheelStart } from "@/lib/sunshine";
 
-// A quiet row every day: "☀️ Sunshine 10 / 20 min" (sand once you reach your daily target
+// A quiet row every day: a sun, then "Sunshine 10 / 20 min" (sand once you reach your daily target
 // from Settings), with "Last time: 5 minutes" until you log today. Tap it to pick 5 to 60 minutes on a scroll wheel, which starts on what you
 // did last time. It's plain text with no card, so it doesn't pull attention from the workout.
 export default function SunshineLog({
@@ -56,16 +57,14 @@ export default function SunshineLog({
           reached ? "font-semibold text-accent-ink" : "text-muted"
         }`}
       >
-        <span aria-hidden="true">☀️</span>
+        <Icon name="sun" size={18} />
         <span>Sunshine</span>
-        <span className="tabular-nums">{sunshineRowText(minutes, lastMinutes, goal)}</span>
+        <span className="font-mono text-xs">{sunshineRowText(minutes, lastMinutes, goal)}</span>
       </button>
 
       <BottomSheet open={open} onClose={() => setOpen(false)} label="Sunshine">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-bold">
-            <span aria-hidden="true">☀️</span> Sunshine
-          </h2>
+          <h2 className="text-xl font-semibold">Sunshine</h2>
           <button
             type="button"
             onClick={() => setOpen(false)}

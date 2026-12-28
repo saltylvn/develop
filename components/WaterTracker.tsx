@@ -2,6 +2,8 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Icon from "@/components/Icon";
+import { Tile } from "@/components/ui";
 import { addWater, undoWater } from "@/app/(tabs)/food/water-actions";
 import { BOTTLE_OZ, DAILY_WATER_OZ, STEP_MILESTONES, waterProgress } from "@/lib/water";
 
@@ -29,9 +31,7 @@ export default function WaterTracker({ date, totalOz }: { date: string; totalOz:
   return (
     <section aria-label="Water" className="rounded-2xl bg-card px-4 py-2">
       <div className="flex items-center gap-3">
-        <span className="text-base" aria-hidden="true">
-          💧
-        </span>
+        <Tile icon="water" done={progress.goalReached} />
 
         <div className="min-w-0 flex-1">
           <ol aria-label="Water steps" className="flex gap-1">
@@ -43,9 +43,9 @@ export default function WaterTracker({ date, totalOz }: { date: string; totalOz:
               />
             ))}
           </ol>
-          <p className="mt-1 text-xs tabular-nums text-muted">
+          <p className="mt-1.5 font-mono text-xs text-muted">
             <span className="font-medium text-foreground">{progress.total}</span> / {DAILY_WATER_OZ} oz
-            {progress.goalReached && <span className="ml-1.5 font-medium text-accent-ink">✓ goal</span>}
+            {progress.goalReached && <span className="ml-1.5 text-accent-ink">· done</span>}
           </p>
         </div>
 
@@ -54,15 +54,15 @@ export default function WaterTracker({ date, totalOz }: { date: string; totalOz:
           onClick={() => change(-BOTTLE_OZ, () => undoWater({ date }))}
           disabled={pending || progress.total === 0}
           aria-label="Undo the last 20 oz"
-          className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-base text-muted active:opacity-70 disabled:opacity-30"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-base text-muted active:opacity-70 disabled:opacity-30"
         >
-          ↩
+          <Icon name="undo" size={18} />
         </button>
         <button
           type="button"
           onClick={() => change(BOTTLE_OZ, () => addWater({ date }))}
           disabled={pending}
-          className="min-h-11 shrink-0 rounded-lg border border-border px-3 text-sm font-semibold text-accent-ink active:opacity-70 disabled:opacity-60"
+          className="min-h-11 shrink-0 rounded-lg border border-border-strong px-3 text-sm font-medium active:opacity-70 disabled:opacity-60"
         >
           +{BOTTLE_OZ} oz
         </button>

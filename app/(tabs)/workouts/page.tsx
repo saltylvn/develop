@@ -9,17 +9,18 @@ import PlannedCardio from "@/components/PlannedCardio";
 import PlannedRest from "@/components/PlannedRest";
 import PriorityLifts from "@/components/PriorityLifts";
 import SunshineLog from "@/components/SunshineLog";
+import { Panel } from "@/components/ui";
 import WeeklyCardioGoals from "@/components/WeeklyCardioGoals";
 import { currentUserId } from "@/lib/actionResult";
 import { completingLog } from "@/lib/cardioPlan";
 import { restPlanDone } from "@/lib/restPlan";
-import { formatFullDate, formatWeekday, isValidDateKey } from "@/lib/dates";
+import { isValidDateKey } from "@/lib/dates";
 import { gymBarcodeSvg } from "@/lib/gymBarcodeSvg";
 import { createClient } from "@/lib/supabase/server";
-import { connectorAfter, formatRest, formatSetsReps } from "@/lib/workouts/plan";
+import { connectorAfter, exerciseDone, formatRest, formatSetsReps, nextExerciseId, weekPlanPath } from "@/lib/workouts/plan";
 import { latestSets } from "@/lib/workouts/history";
 import { defaultRepsFor, defaultSecondsFor, defaultWeightFor, isTimed } from "@/lib/workouts/logging";
-import { dayTitle, hasCardio, isBlankWeek } from "@/lib/workouts/weekSetup";
+import { hasCardio, isBlankWeek, liftName } from "@/lib/workouts/weekSetup";
 import { loadFitnessPage } from "@/lib/workouts/queries";
 
 export default async function WorkoutsPage({
@@ -38,11 +39,16 @@ export default async function WorkoutsPage({
   // Everything this page reads, in two rounds (see loadFitnessPage).
   // (Don't put key={date} on the cards below: switching days then left stale copies on screen.)
   const { days, doneDates, today, lift, cardio, sunshine, gymBarcode, cardioPlan, restPlan, priorityLifts } =
-    await loadFitnessPage(
-    supabase,
-    userId,
-    date,
+    await loadFitnessPage(supabase, userId, date);
+
+  // This day's editor, linked from the title bar of its workout, cardio or recovery.
+  const editHref = today ? `/workouts/plan/${today.id}?date=${date}` : weekPlanPath(date);
+  const editPlan = (
+    <Link href={editHref} className="flex min-h-11 items-center text-sm font-medium text-accent-ink active:opacity-70">
+      Edit plan
+    </Link>
   );
+  const nextId = lift ? nextExerciseId(lift.exercises, lift.todaySets) : null;
 
   return (
     <div className="space-y-4">
@@ -54,18 +60,6 @@ export default async function WorkoutsPage({
         barcode={<GymBarcodeCard barcode={gymBarcode} svg={gymBarcode ? gymBarcodeSvg(gymBarcode) : null} />}
       />
 
-
-      <section className="space-y-1">
-        {/* The selected day, large, so it's easy to see which day you're on. */}
-        <h2 className="text-2xl font-semibold">
-          <span className="text-accent-ink">{formatWeekday(date)}</span>
-          {today ? (
-            <span className="text-lg font-semibold text-muted"> · {dayTitle(today)}</span>
-          ) : null}
-        </h2>
-        <p className="text-sm text-muted">{formatFullDate(date)}</p>
-      </section>
-
       {!today && (
         <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">
           Couldn&apos;t load your plan. Please refresh.
@@ -75,7 +69,7 @@ export default async function WorkoutsPage({
       {/* A new account starts with a blank week: show how to build a plan instead of "Recovery Day". */}
       {isBlankWeek(days) && (
         <section className="space-y-3 rounded-2xl bg-card p-5">
-          <p className="text-base font-semibold">Build your weekly plan</p>
+          <p className="text-base font-medium">Build your weekly plan</p>
           <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
             <li>
               On the <span className="font-medium text-foreground">Plan</span> tab, under Your week, tap the days you
@@ -93,113 +87,89 @@ export default async function WorkoutsPage({
         <>
           {/* A rest day, laid out like a cardio day: the recovery you planned on Edit plan (a walk,
               bike ride or yoga) with its Completed box, then this week's goals. */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-muted">{formatWeekday(date)}&apos;s recovery</h3>
-              <Link
-                href={`/workouts/plan/${today.id}?date=${date}`}
-                className="flex min-h-11 items-center text-sm font-medium text-accent-ink active:opacity-70"
-              >
-                Edit plan
-              </Link>
-            </div>
+          <Panel title="Recovery" icon="yoga" action={editPlan}>
             <PlannedRest
               key={`${date}-${restPlan ? restPlanDone(restPlan, cardio.logs) : false}`}
               date={date}
               plan={restPlan}
               completed={restPlan ? restPlanDone(restPlan, cardio.logs) : false}
-              editHref={`/workouts/plan/${today.id}?date=${date}`}
+              editHref={editHref}
             />
-          </section>
+          </Panel>
           <WeeklyCardioGoals totals={cardio.weekTotals} goals={cardio.weeklyGoals} />
         </>
       )}
 
       {cardio && today && hasCardio(today.kind) && (
         <>
-          {/* The cardio you planned for this weekday on Edit plan, with its Completed box. The
-              heading row matches the exercises one below: day on the left, Edit plan on the right. */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-muted">{formatWeekday(date)}&apos;s cardio</h3>
-              <Link
-                href={`/workouts/plan/${today.id}?date=${date}`}
-                className="flex min-h-11 items-center text-sm font-medium text-accent-ink active:opacity-70"
-              >
-                Edit plan
-              </Link>
-            </div>
+          {/* The cardio you planned for this weekday on Edit plan, with its Completed box. */}
+          <Panel title="Cardio" icon={cardioPlan?.kind ?? "run"} action={editPlan}>
             <PlannedCardio
               key={`${date}-${cardioPlan ? completingLog(cardioPlan, cardio.logs) !== null : false}`}
               date={date}
               plan={cardioPlan}
               completed={cardioPlan ? completingLog(cardioPlan, cardio.logs) !== null : false}
-              editHref={`/workouts/plan/${today.id}?date=${date}`}
+              editHref={editHref}
             />
-          </section>
+          </Panel>
           <WeeklyCardioGoals totals={cardio.weekTotals} goals={cardio.weeklyGoals} />
         </>
       )}
 
       {today && lift && (
-        <section className="space-y-2">
-          {/* The lifts you're focusing on (picked in Settings), small and side by side. */}
+        <>
+          {/* The lifts you're focusing on (picked in Settings), one slim line each. */}
           <PriorityLifts lifts={priorityLifts} />
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-muted">{formatWeekday(date)}&apos;s exercises</h3>
-            <Link
-              href={`/workouts/plan/${today.id}?date=${date}`}
-              className="flex min-h-11 items-center text-sm font-medium text-accent-ink active:opacity-70"
-            >
-              Edit plan
-            </Link>
-          </div>
-
-          {lift.exercises.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">
-              No exercises yet. Tap Edit plan to name this workout and add your exercises.
-            </p>
-          ) : (
-            lift.exercises.map((exercise, index) => {
-              const target = formatSetsReps(exercise.target_sets, exercise.rep_min, exercise.rep_max);
-              const connector = connectorAfter(exercise, index === lift.exercises.length - 1);
-              const mySets = lift.todaySets
-                .filter((set) => set.exercise_id === exercise.id)
-                .sort((a, b) => a.set_number - b.set_number);
-              const lastTime = latestSets(lift.history, exercise.id);
-              // The wheels start where you left off: your last set today, else last workout's first set.
-              // The Weight / Time switch starts on whichever kind that set was (Weight if none).
-              const seed = mySets.at(-1) ?? lastTime[0];
-              const weightSeed = [...mySets].reverse().find((s) => !isTimed(s)) ?? lastTime.find((s) => !isTimed(s));
-              const timeSeed = [...mySets].reverse().find(isTimed) ?? lastTime.find(isTimed);
-              return (
-                <Fragment key={exercise.id}>
-                  <LogExercise
-                    exercise={{ id: exercise.id, name: exercise.name, target }}
-                    date={date}
-                    todaySets={mySets.map(({ id, weight, reps, seconds }) => ({ id, weight, reps, seconds }))}
-                    lastTime={lastTime}
-                    bestWeight={lift.bestById.get(exercise.id) ?? null}
-                    initialMode={seed && isTimed(seed) ? "time" : "weight"}
-                    initialWeight={defaultWeightFor(exercise.name, weightSeed?.weight)}
-                    initialReps={defaultRepsFor(exercise.rep_max, weightSeed?.reps)}
-                    initialSeconds={defaultSecondsFor(timeSeed?.seconds)}
-                  />
-                  {connector === "superset" && (
-                    <p className="flex items-center justify-center gap-1.5 text-xs font-semibold text-accent-ink">
-                      <span aria-hidden="true">⚡</span> Superset · no rest
-                    </p>
-                  )}
-                  {connector === "rest" && (
-                    <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-muted">
-                      <span aria-hidden="true">⏱</span> {formatRest()}
-                    </p>
-                  )}
-                </Fragment>
-              );
-            })
-          )}
-        </section>
+          {/* The day's workout: one list, in order, with the rest or superset note between exercises. */}
+          <Panel title={liftName(today.title)} icon="fitness" action={editPlan}>
+            {lift.exercises.length === 0 ? (
+              <p className="px-4 py-6 text-center text-sm text-muted">
+                No exercises yet. Tap Edit plan to name this workout and add your exercises.
+              </p>
+            ) : (
+              lift.exercises.map((exercise, index) => {
+                const target = formatSetsReps(exercise.target_sets, exercise.rep_min, exercise.rep_max);
+                const connector = connectorAfter(exercise, index === lift.exercises.length - 1);
+                const mySets = lift.todaySets
+                  .filter((set) => set.exercise_id === exercise.id)
+                  .sort((a, b) => a.set_number - b.set_number);
+                const lastTime = latestSets(lift.history, exercise.id);
+                // The wheels start where you left off: your last set today, else last workout's first set.
+                // The Weight / Time switch starts on whichever kind that set was (Weight if none).
+                const seed = mySets.at(-1) ?? lastTime[0];
+                const weightSeed = [...mySets].reverse().find((s) => !isTimed(s)) ?? lastTime.find((s) => !isTimed(s));
+                const timeSeed = [...mySets].reverse().find(isTimed) ?? lastTime.find(isTimed);
+                return (
+                  <Fragment key={exercise.id}>
+                    <LogExercise
+                      number={index + 1}
+                      done={exerciseDone(exercise.target_sets, mySets.length)}
+                      isNext={exercise.id === nextId}
+                      exercise={{ id: exercise.id, name: exercise.name, target }}
+                      date={date}
+                      todaySets={mySets.map(({ id, weight, reps, seconds }) => ({ id, weight, reps, seconds }))}
+                      lastTime={lastTime}
+                      bestWeight={lift.bestById.get(exercise.id) ?? null}
+                      initialMode={seed && isTimed(seed) ? "time" : "weight"}
+                      initialWeight={defaultWeightFor(exercise.name, weightSeed?.weight)}
+                      initialReps={defaultRepsFor(exercise.rep_max, weightSeed?.reps)}
+                      initialSeconds={defaultSecondsFor(timeSeed?.seconds)}
+                    />
+                    {connector && (
+                      <p
+                        className={`border-y border-border bg-background py-1 text-center font-mono text-xs ${
+                          connector === "superset" ? "text-accent-ink" : "text-muted"
+                        }`}
+                      >
+                        {connector === "superset" ? "superset · no rest" : formatRest().toLowerCase()}
+                      </p>
+                    )}
+                  </Fragment>
+                );
+              })
+            )}
+          </Panel>
+        </>
       )}
 
       {/* Every day, at the very bottom: minutes of sunshine toward your daily target (Settings). */}

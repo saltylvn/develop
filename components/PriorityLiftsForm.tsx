@@ -7,7 +7,7 @@ import { savePriorityLifts, type SaveResult } from "@/app/(tabs)/settings/action
 const inputClass = "min-h-12 w-full rounded-xl border border-border bg-background px-4 text-base";
 
 // Settings: pick up to three exercises from your plan to focus on. They show as slim
-// pills at the top of every lifting day on the Fitness tab.
+// lines at the top of every lifting day on the Fitness tab.
 const SLOT_LABELS = ["First", "Second", "Third"];
 export default function PriorityLiftsForm({ picked, choices }: { picked: string[]; choices: string[] }) {
   const [result, formAction, pending] = useActionState<SaveResult, FormData>(savePriorityLifts, null);
@@ -16,8 +16,8 @@ export default function PriorityLiftsForm({ picked, choices }: { picked: string[
     // The key redraws the form with your saved picks after Save (see GoalsForm).
     <form key={picked.join("|")} action={formAction} className="space-y-3">
       <fieldset>
-        <legend className="mb-1 text-sm font-medium text-muted">
-          Priority lifts <span className="font-normal">(optional, up to 3)</span>
+        <legend className="mb-2 text-sm text-muted">
+          Up to three exercises to focus on (optional).
         </legend>
         {choices.length === 0 ? (
           <p className="text-sm text-muted">

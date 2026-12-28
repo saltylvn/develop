@@ -109,7 +109,7 @@ export default function PlanEditor({
         <>
           {/* The day's name ("theme"), shown on the Fitness tab: "Monday · Legs". Blank = "Lifting". */}
           <div>
-            <label htmlFor="day-name" className="mb-1 block text-sm font-medium text-muted">
+            <label htmlFor="day-name" className="eyebrow mb-1 block">
               Workout name
             </label>
             <input
@@ -135,7 +135,7 @@ export default function PlanEditor({
               <legend className="sr-only">Exercise {index + 1}</legend>
 
               <div>
-                <label htmlFor={`name-${row.key}`} className="mb-1 block text-sm font-medium text-muted">
+                <label htmlFor={`name-${row.key}`} className="eyebrow mb-1 block">
                   Exercise {index + 1}
                 </label>
                 <input
@@ -158,7 +158,7 @@ export default function PlanEditor({
                   ] as const
                 ).map(([field, label, value, placeholder]) => (
                   <div key={field}>
-                    <label htmlFor={`${field}-${row.key}`} className="mb-1 block text-xs text-muted">
+                    <label htmlFor={`${field}-${row.key}`} className="mb-1 block font-mono text-xs text-muted">
                       {label}
                     </label>
                     <input

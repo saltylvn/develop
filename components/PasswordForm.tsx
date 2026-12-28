@@ -12,10 +12,7 @@ export default function PasswordForm({ username }: { username: string }) {
 
   return (
     <form action={formAction} className="space-y-3">
-      <div>
-        <p className="text-sm font-medium text-muted">Password</p>
-        <p className="text-xs text-muted">Set or change the password you use with your username to log in.</p>
-      </div>
+      <p className="text-sm text-muted">Set or change the password you use with your username to log in.</p>
       {/* Lets the phone's password manager save the username with the password. */}
       <input type="text" name="username" value={username} autoComplete="username" readOnly hidden />
       <input

@@ -15,7 +15,7 @@ export async function rateCoachNote(input: {
 }): Promise<ActionResult> {
   // Never trust the browser: check everything it sent.
   if (input.kind !== "daily" && input.kind !== "weekly" && input.kind !== "workouts") return { ok: false, message: "Unknown note." };
-  if (input.feedback !== "up" && input.feedback !== "down") return { ok: false, message: "Pick 👍 or 👎." };
+  if (input.feedback !== "up" && input.feedback !== "down") return { ok: false, message: "Pick thumbs up or down." };
   if (!isValidDateKey(input.forDate)) return INVALID_DATE;
 
   const supabase = await createClient();

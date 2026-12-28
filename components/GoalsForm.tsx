@@ -8,7 +8,7 @@ import { chosenPace, PACE_CHOICES } from "@/lib/weightPlan";
 // text-base = 16px: smaller text makes iPhone Safari zoom in when you tap a field.
 const inputClass =
   "min-h-12 w-full rounded-xl border border-border bg-background px-4 text-base";
-const labelClass = "mb-1 block text-sm font-medium text-muted";
+const labelClass = "eyebrow mb-1 block";
 
 export default function GoalsForm({ goals }: { goals: Goals }) {
   // useActionState connects the form to the server action and gives us its reply.
@@ -39,8 +39,8 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
       </div>
 
       <fieldset>
-        <legend className="mb-1 text-sm font-medium text-muted">
-          Daily macro goals <span className="font-normal">(optional, in grams)</span>
+        <legend className="eyebrow mb-1">
+          Daily macro goals <span className="normal-case tracking-normal">(optional, in grams)</span>
         </legend>
         <div className="grid grid-cols-3 gap-3">
           {(
@@ -51,7 +51,7 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
             ] as const
           ).map(([name, label, value, max]) => (
             <div key={name}>
-              <label htmlFor={name} className="mb-1 block text-xs text-muted">
+              <label htmlFor={name} className="mb-1 block font-mono text-xs text-muted">
                 {label}
               </label>
               <input
@@ -73,8 +73,8 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
       </fieldset>
 
       <fieldset>
-        <legend className="mb-1 text-sm font-medium text-muted">
-          Weekly cardio goals <span className="font-normal">(optional, Monday to Sunday)</span>
+        <legend className="eyebrow mb-1">
+          Weekly cardio goals <span className="normal-case tracking-normal">(optional, Monday to Sunday)</span>
         </legend>
         <div className="grid grid-cols-2 gap-3">
           {(
@@ -86,7 +86,7 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
             ] as const
           ).map(([name, label, value, mode]) => (
             <div key={name}>
-              <label htmlFor={name} className="mb-1 block text-xs text-muted">
+              <label htmlFor={name} className="mb-1 block font-mono text-xs text-muted">
                 {label}
               </label>
               <input
@@ -105,14 +105,14 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
       </fieldset>
 
       {/* id: the Weight tab's "Edit goal" link jumps straight here. */}
-      <fieldset id="weight-goal" className="scroll-mt-4">
-        <legend className="mb-1 text-sm font-medium text-muted">
-          Weight goal <span className="font-normal">(optional, in lb)</span>
+      <fieldset id="weight-goal" className="scroll-mt-20">
+        <legend className="eyebrow mb-1">
+          Weight goal <span className="normal-case tracking-normal">(optional, in lb)</span>
         </legend>
         {/* Starting weight and starting date side by side, then target and weekly pace. */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="start_weight_lb" className="mb-1 block text-xs text-muted">
+            <label htmlFor="start_weight_lb" className="mb-1 block font-mono text-xs text-muted">
               Starting weight
             </label>
             <input
@@ -126,7 +126,7 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
             />
           </div>
           <div>
-            <label htmlFor="start_date" className="mb-1 block text-xs text-muted">
+            <label htmlFor="start_date" className="mb-1 block font-mono text-xs text-muted">
               Starting date
             </label>
             <input
@@ -138,7 +138,7 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
             />
           </div>
           <div>
-            <label htmlFor="target_weight_lb" className="mb-1 block text-xs text-muted">
+            <label htmlFor="target_weight_lb" className="mb-1 block font-mono text-xs text-muted">
               Target weight
             </label>
             <input
@@ -152,7 +152,7 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
             />
           </div>
           <div>
-            <label htmlFor="weight_pace_lb_week" className="mb-1 block text-xs text-muted">
+            <label htmlFor="weight_pace_lb_week" className="mb-1 block font-mono text-xs text-muted">
               Weekly pace
             </label>
             <select
@@ -177,7 +177,7 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
 
       <div>
         <label htmlFor="daily_sunshine_minutes" className={labelClass}>
-          Daily sunshine <span className="font-normal">(optional, in minutes)</span>
+          Daily sunshine <span className="normal-case tracking-normal">(optional, in minutes)</span>
         </label>
         <input
           id="daily_sunshine_minutes"
@@ -189,7 +189,7 @@ export default function GoalsForm({ goals }: { goals: Goals }) {
           className={inputClass}
         />
         <p className="mt-2 text-xs text-muted">
-          Shown on the Fitness tab every day as &ldquo;☀️ Sunshine 10 / 20 min&rdquo;. Leave blank for no target.
+          Shown on the Fitness tab every day as &ldquo;Sunshine 10 / 20 min&rdquo;. Leave blank for no target.
         </p>
       </div>
 

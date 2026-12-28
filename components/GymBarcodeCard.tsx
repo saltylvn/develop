@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
+import Icon from "@/components/Icon";
 import { deleteGymBarcode, saveGymBarcode } from "@/app/(tabs)/workouts/barcode-actions";
 import { FORMAT_LABELS, MAX_BARCODE_LENGTH, type GymBarcode } from "@/lib/gymBarcode";
 
@@ -103,15 +104,15 @@ export default function GymBarcodeCard({ barcode, svg }: { barcode: GymBarcode |
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           ) : (
-            <p className="py-4 text-sm text-muted">Couldn&apos;t draw this barcode. Tap Change to add it again.</p>
+            <p className="py-4 text-sm text-black/70">Couldn&apos;t draw this barcode. Tap Change to add it again.</p>
           )}
           {/* The number stays centered under the bars; Change sits on the same line, at the right. */}
           <div className="relative flex min-h-11 items-center justify-center">
-            <p className="truncate px-16 text-lg font-semibold tracking-wide text-black/70">{barcode.text}</p>
+            <p className="truncate px-16 font-mono text-base tracking-wide text-black/70">{barcode.text}</p>
             <button
               type="button"
               onClick={openSheet}
-              className="absolute right-0 min-h-11 px-1 text-sm font-medium text-muted active:opacity-70"
+              className="absolute right-0 min-h-11 px-1 text-sm font-medium text-black/70 active:opacity-70"
             >
               Change
             </button>
@@ -123,13 +124,13 @@ export default function GymBarcodeCard({ barcode, svg }: { barcode: GymBarcode |
           onClick={openSheet}
           className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border px-4 py-3 text-sm font-medium text-muted active:opacity-70"
         >
-          <span aria-hidden="true">🏷️</span> Add your gym check-in barcode
+          <Icon name="barcode" size={18} /> Add your gym check-in barcode
         </button>
       )}
 
       <BottomSheet open={open} onClose={() => setOpen(false)} label="Gym check-in barcode">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-bold">Gym check-in barcode</h2>
+          <h2 className="text-xl font-semibold">Gym check-in barcode</h2>
           <button
             type="button"
             onClick={() => setOpen(false)}
