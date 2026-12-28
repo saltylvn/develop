@@ -1,0 +1,129 @@
+[
+  {
+    "headline": "Freshen up your rows",
+    "plan_summary": "Chest, back and quads are covered.",
+    "items": [
+      {
+        "type": "alternative",
+        "exercise_id": "00000000-0000-0000-0000-00000000aa01",
+        "weekday": 1,
+        "from": {
+          "name": "Barbell Row",
+          "sets": 3,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "to": {
+          "name": "One-Arm Dumbbell Row",
+          "sets": 3,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "tip": null,
+        "basis": "muscles",
+        "log_reason": "No heavier than 100 lb in your last 3 logged weeks.",
+        "article_reason": "Each side works alone, so the stronger arm can't cover for the weaker one.",
+        "source": {
+          "title": "How to Do the One-Arm Dumbbell Row",
+          "source": "Legion",
+          "url": "https://legionathletics.com/row"
+        }
+      },
+      {
+        "type": "improvement",
+        "exercise_id": null,
+        "weekday": 1,
+        "from": {
+          "name": "Bench Press",
+          "sets": 3,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "to": null,
+        "tip": "Pull your shoulder blades together first",
+        "basis": null,
+        "log_reason": "",
+        "article_reason": "It says to set the shoulder blades and feet before lowering the bar.",
+        "source": {
+          "title": "Bench Press Exercise Guide",
+          "source": "Legion",
+          "url": "https://legionathletics.com/bench"
+        }
+      }
+    ]
+  },
+  {
+    "headline": "Freshen up your rows",
+    "plan_summary": "Chest, back and quads are covered.",
+    "items": [
+      {
+        "type": "adjustment",
+        "exercise_id": "00000000-0000-0000-0000-00000000aa01",
+        "weekday": 1,
+        "from": {
+          "name": "Barbell Row",
+          "sets": 3,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "to": {
+          "name": "Barbell Row",
+          "sets": 4,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "tip": null,
+        "basis": "log",
+        "log_reason": "No heavier than 100 lb in your last 3 logged weeks.",
+        "article_reason": "An added set brings more training volume with no heavier weight.",
+        "source": {
+          "title": "Why Your Lifts Stall, and How Sets Help",
+          "source": "Legion",
+          "url": "https://legionathletics.com/stall"
+        }
+      }
+    ]
+  },
+  {
+    "headline": "Freshen up your rows",
+    "plan_summary": "Chest, back and quads are covered.",
+    "items": []
+  },
+  {
+    "headline": "Changes to consider",
+    "plan_summary": "Your plan has 3 exercises over 2 lifting days.",
+    "items": [
+      {
+        "type": "alternative",
+        "exercise_id": "00000000-0000-0000-0000-00000000aa01",
+        "weekday": 1,
+        "from": {
+          "name": "Barbell Row",
+          "sets": 3,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "to": {
+          "name": "One-Arm Dumbbell Row",
+          "sets": 3,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "tip": null,
+        "basis": "muscles",
+        "log_reason": "No heavier than 100 lb in your last 3 logged weeks.",
+        "article_reason": "An article on the One-Arm Dumbbell Row.",
+        "source": {
+          "title": "How to Do the One-Arm Dumbbell Row",
+          "source": "Legion",
+          "url": "https://legionathletics.com/row"
+        }
+      }
+    ]
+  },
+  {
+    "headline": "No changes to suggest this time",
+    "plan_summary": "Your plan has 3 exercises over 2 lifting days.",
+    "items": []
+  }
+]

@@ -14,10 +14,11 @@ export type CoachPanelData = {
   daily: Saved<DailyNote> | null;
   weekly: Saved<WeeklyNote> | null; // this week's review (saved on Sunday)
   lastWeek: Saved<WeeklyNote> | null; // last week's, offered on Mondays
-  workouts: Saved<WorkoutsNote> | null; // that day's workout picks (Wednesdays and Sundays); shown on the Plan tab
+  workouts: Saved<WorkoutsNote> | null; // that day's workout picks (before lifting advice replaced them)
+  adviceReady: boolean; // is there lifting advice for that day? It's shown on the Plan tab
 };
 
-export const EMPTY_PANEL: CoachPanelData = { daily: null, weekly: null, lastWeek: null, workouts: null };
+export const EMPTY_PANEL: CoachPanelData = { daily: null, weekly: null, lastWeek: null, workouts: null, adviceReady: false };
 
 // The only sites a workout link may point to: the same list the database enforces
 // (coach.allowed_link in 20261118000000_coach_workouts.sql). Anything else is shown as plain text.
@@ -92,6 +93,7 @@ export function parseCoachPanel(raw: unknown): CoachPanelData {
     weekly: saved(r.weekly, weekly),
     lastWeek: saved(r.last_week, weekly),
     workouts: saved(r.workouts, workouts),
+    adviceReady: r.advice_ready === true,
   };
 }
 
@@ -138,6 +140,7 @@ export const DEMO_PANEL: CoachPanelData = {
   weekly: null,
   lastWeek: null,
   workouts: null,
+  adviceReady: false,
 };
 
 export const EMPTY_TEXT = "Your coach's first note arrives tomorrow morning.";
@@ -158,70 +161,4 @@ export function lastPickDay(day: string): string {
     if (isPickDay(isoWeekday(candidate))) return candidate;
   }
   return day; // never reached: every week has a Wednesday
-}
-
-/** What the demo account's Plan tab shows instead of real picks (it never gets any): two sample
- * sets, dated the last two pick days before `today`. The links are real articles on the allowlist. */
-export function demoPlans(today: string): Saved<WorkoutsNote>[] {
-  const latest = lastPickDay(today);
-  return [
-    {
-      forDate: latest,
-      feedback: null,
-      note: {
-        headline: "Three splits that fit a 3-day lifting week",
-        plan_summary:
-          "Your week is three lifting days (Chest & Back, Legs, Delts & Arms) with cardio in between. " +
-          "Each of these keeps three lifting days and changes how the muscle groups are shared out.",
-        picks: [
-          {
-            title: "The Best Push Pull Legs Routines for Mass Gains",
-            source: "Legion",
-            url: "https://legionathletics.com/push-pull-legs/",
-            summary: "Splits the week into pushing (chest, shoulders, triceps), pulling (back, biceps) and leg days.",
-            why: "Closest to your week now: Monday would become push and Friday pull.",
-          },
-          {
-            title: "The Best Upper Lower Split Workouts for Mass & Strength",
-            source: "Legion",
-            url: "https://legionathletics.com/upper-lower-split/",
-            summary: "Alternates upper-body and lower-body sessions, so each muscle group is trained more than once a week.",
-            why: "Adds a second leg day, which would help your squat and deadlift.",
-          },
-          {
-            title: "An Expert Guide to the StrongLifts 5x5 Program",
-            source: "Legion",
-            url: "https://legionathletics.com/stronglifts-5x5/",
-            summary: "Three full-body days a week built on five sets of five, adding a little weight each session.",
-            why: "A simple way to keep your priority lifts moving up.",
-          },
-        ],
-      },
-    },
-    {
-      forDate: lastPickDay(addDays(latest, -1)),
-      feedback: null,
-      note: {
-        headline: "Building your own routine, step by step",
-        plan_summary:
-          "Two guides on choosing exercises, sets and reps yourself, in case you'd rather adjust your current plan than switch to a new one.",
-        picks: [
-          {
-            title: "How To Build Your Own Workout Routine (Plans & Exercises)",
-            source: "Nerd Fitness",
-            url: "https://www.nerdfitness.com/blog/how-to-build-your-own-workout-routine/",
-            summary: "Nine steps: picking exercises, sets and reps, rest between sets, and how many days a week to train.",
-            why: "Useful the next time you edit a lifting day.",
-          },
-          {
-            title: "5 Strength Training Workouts (for Beginners)",
-            source: "Nerd Fitness",
-            url: "https://www.nerdfitness.com/blog/strength-training-101-where-do-i-start/",
-            summary: "Five beginner programs, from a bodyweight circuit to a two-day barbell split.",
-            why: "The two-day split is a lighter option for a busy week.",
-          },
-        ],
-      },
-    },
-  ];
 }

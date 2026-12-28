@@ -30,10 +30,10 @@
   - **Lifting:** your own exercises with sets and rep ranges, supersets, rest reminders, weight / reps or timed sets on scroll wheels, and your PR on every card. Up to three "priority lifts" sit at the top with their PRs.
   - **Cardio and recovery:** plan a run, ride, swim or walk (or a walk, bike ride or yoga on rest days) with a target, then tick **Completed**; distances convert to count toward weekly goals.
   - A gym check-in barcode at the top of the page, read from a screenshot in the browser and redrawn on the server.
-- **Plan:** the first tab is where the week is set: four rows of day toggles, Lift, Cycle, Run and Swim (a day can lift and have one cardio; a day with nothing on is a rest day). Under it are the workout plans the coach finds for you to consider: on **Wednesdays and Sundays**, 2 to 5 articles from fitness publishers, each with a link, a summary and how it would fit your week, with thumbs up / down. The newest set is open at the top, earlier ones fold up underneath, and a dot on the tab says when new ones are in.
+- **Plan:** the first tab is where the week is set: four rows of day toggles, Lift, Cycle, Run and Swim (a day can lift and have one cardio; a day with nothing on is a rest day). Under it is **lifting plan advice** from the coach: on **Wednesdays and Sundays**, up to 3 changes to consider. Each is an alternative exercise, an adjustment to sets or reps, or a technique tip, with a reason from your own log and a linked article. **Apply** makes the change, **Skip** passes, and both can be undone; nothing changes until you tap. A dot on the tab says when new advice is in.
 - **Nutrition** (opened from the Weight tab): add food by **photo** or **description** and Google Gemini estimates calories, protein, carbs and fat (always editable before saving); a calorie ring, macro goals, water tracking and a saved-foods library.
 - A daily sunshine log. (Streaks for workouts, food and weight were removed in December 2026 in favor of a calmer layout; the rings on the week calendars stay.)
-- **Coach:** a **Coach** button at the top of every tab drops down a short coaching note each morning (yesterday vs plan, the week so far, today's focus) and a weekly review every Sunday, with thumbs up / down. The workout plans it finds go to the **Plan** tab. Everything is written by an AI agent on a Raspberry Pi 5 at home (see [The coach](#the-coach)).
+- **Coach:** a **Coach** button at the top of every tab drops down a short coaching note each morning (yesterday vs plan, the week so far, today's focus) and a weekly review every Sunday, with thumbs up / down. Its lifting plan advice goes to the **Plan** tab. Everything is written by an AI agent on a Raspberry Pi 5 at home (see [The coach](#the-coach)).
 - **Accounts:** Google sign-in or username and password, invite-only sign-up, a wait-list offered only when a login is refused, and an admin view to text invites (to wait-list people directly) and see users.
 
 ## Screens
@@ -55,8 +55,8 @@ DEVELOP v1.0 shipped in October 2026. The `v2.0` tag marks the November redesign
 | Weight | Weigh-ins, chart and an AI coaching note | A one-tap weigh-in row, a progress panel with start / current / target, and a chart from your chosen starting date to today; the AI note was removed as low value |
 | Fitness | Weekly plan, set logging, cardio | Plus a week planner with lifting, cycling, running and swimming days, priority lifts with PRs, planned cardio and recovery days you tick off, timed sets, weekly walking goals and a gym barcode |
 | Accounts | Google sign-in and a demo | Plus username and password, invite-only sign-up enforced in the database, and an admin view to text invites and see users |
-| Coach | None | A Python agent on a Raspberry Pi writes a daily note, a weekly review and twice-weekly workout picks, shown in the Coach window and the Plan tab |
-| Engineering | 232 tests, 13 tables, 21 RLS policies | 445 tests (including the database rules on a real Postgres), 18 tables, all with RLS (28 policies), 5 decision records, MIT license |
+| Coach | None | A Python agent on a Raspberry Pi writes a daily note, a weekly review and twice-weekly lifting plan advice, shown in the Coach window and the Plan tab |
+| Engineering | 232 tests, 13 tables, 21 RLS policies | 491 tests (including the database rules on a real Postgres), 18 tables, all with RLS (28 policies), 5 decision records, MIT license |
 
 <details>
 <summary>v1.0 screenshots</summary>
@@ -80,7 +80,7 @@ DEVELOP v1.0 shipped in October 2026. The `v2.0` tag marks the November redesign
 | Hosting and CI    | Vercel (Node 24), GitHub Actions, Dependabot                                       | Every pull request is checked and previewed; every merge to `main` deploys  |
 | Coach agent       | Raspberry Pi 5: Python 3.13, systemd timers, `psycopg`, Gemini REST, RSS feeds, pytest and mypy | Runs on its own at home, for $0; holds only two single-function database logins |
 
-**Data model:** 18 tables (profiles, food entries, saved foods, water, weigh-ins, workout days / exercises / sessions / sets, cardio, sunshine, AI request log, demo state, invite codes, admins, the wait-list, and the coach's config and notes), created by 34 versioned SQL migrations in [`supabase/migrations/`](supabase/migrations/), written so the app keeps working before and after each one runs.
+**Data model:** 18 tables (profiles, food entries, saved foods, water, weigh-ins, workout days / exercises / sessions / sets, cardio, sunshine, AI request log, demo state, invite codes, admins, the wait-list, and the coach's config and notes), created by 35 versioned SQL migrations in [`supabase/migrations/`](supabase/migrations/), written so the app keeps working before and after each one runs.
 
 ## AI features
 
@@ -91,7 +91,7 @@ DEVELOP v1.0 shipped in October 2026. The `v2.0` tag marks the November redesign
 | Speed             | Fastest free models first; if one hasn't answered in 1.5 s a backup starts alongside it and the first valid answer wins (`raceModels`). Measured: **12.5 s → 1.3–2.5 s**               |
 | Reliability       | Overloaded or retired models fall through to the next, a bad key stops at once, per-model timeouts and a total time budget; every in-flight request is cancelled once there's an answer |
 | Cost control      | A 40-a-day limit per person, taken atomically in Postgres before the AI is called                                                                                                       |
-| Coach notes       | Written off-site by the Raspberry Pi agent below (daily, weekly, and workout picks with links); the app only reads and displays them, as plain text plus allowlisted links                                                                                  |
+| Coach notes       | Written off-site by the Raspberry Pi agent below (daily, weekly, and lifting plan advice with links); the app only reads and displays them, as plain text plus allowlisted links                                                                                  |
 
 ## The coach
 
@@ -102,16 +102,16 @@ An always-on **Raspberry Pi 5** at home writes the coaching notes. The agent's c
  coach.weekly_data()  ──read──▶   compute stats in Python                 writes the words
                                   filter: totals only, no dates or ids ──▶ from the numbers
  coach.save_note()   ◀──save──    check every number, then save        ◀── only
-        │                         Wed + Sun: 7 fitness RSS feeds ──▶ picks by number,
-        │                         code inserts the real links       summaries
+        │                         Wed + Sun: a library of fitness  ──▶ picks by number,
+        │                         articles; code adds the links     words reasons
         ▼
  Coach window in the app  (my_coach_panel, rate_coach_note)
 ```
 
 - **Code does the math; the model only writes the words.** Every number is computed and tested in Python, and a checker rejects any note with a number the code didn't produce, medical or diet advice, links or markup. One retry, then a plain-stats note written by code.
 - **Two locked-down database logins.** `coach_reader` can call one function that returns one configured person's data (food and water as daily totals only: no food names, photos or barcode) in read-only transactions. `coach_writer` can call one function that saves one note for today or this week, re-checked for shape and size. Neither can read a table, neither can see other users, both refuse the demo account, and neither is exposed through the REST API ([`20261116000000_coach_access.sql`](supabase/migrations/20261116000000_coach_access.sql), [`20261117000000_coach_notes.sql`](supabase/migrations/20261117000000_coach_notes.sql)).
-- **Workout picks without risky links.** On Wednesdays and Sundays the Pi reads the RSS feeds of 7 fitness publishers (Men's Health, Men's Journal, Muscle & Fitness, BOXROX, Nerd Fitness, Stronger By Science, Legion), keeps articles about training, and ranks them against the plan. The model picks articles **by number** and code inserts each real link, so it never writes a URL. The database (`coach.allowed_link`) and the app (`allowedLink`) both accept only https links on those 7 sites, rejecting look-alike domains, `http`, `javascript:` and quotes ([`20261118000000_coach_workouts.sql`](supabase/migrations/20261118000000_coach_workouts.sql)).
-- **In the app,** people see and rate only their own notes, which are rendered as plain text, never HTML. A note loads only when Coach is tapped, so no page waits on it. The workout picks have their own Plan tab, read with one function that returns only your own ([`20261119000000_coach_plans.sql`](supabase/migrations/20261119000000_coach_plans.sql)).
+- **Plan advice you approve, with sources you can check.** The Pi keeps a small searchable library of training articles from the RSS feeds of 6 fitness publishers. Code works out which changes the log supports and finds the passages behind each one; the model only chooses among them **by number** and words the reasons, and code inserts each real link. No passage, no suggestion. The Pi can't edit the plan: **Apply** is a tap in the app, which runs one database function that changes that one exercise, and only if it's still as the advice described it ([`20261228000000_lifting_advice.sql`](supabase/migrations/20261228000000_lifting_advice.sql)). The database (`coach.allowed_link`) and the app (`allowedLink`) both accept only https links on those 7 sites, rejecting look-alike domains, `http`, `javascript:` and quotes ([`20261118000000_coach_workouts.sql`](supabase/migrations/20261118000000_coach_workouts.sql)).
+- **In the app,** people see and rate only their own notes, which are rendered as plain text, never HTML. A note loads only when Coach is tapped, so no page waits on it. The advice shows on the Plan tab, read with one function that returns only your own. Before the first advice arrives, the tab shows the older article picks ([`20261119000000_coach_plans.sql`](supabase/migrations/20261119000000_coach_plans.sql)).
 - **On the Pi:** a sandboxed systemd service on a dedicated user, timers at 6 am Mon–Sat, 6 pm Sunday and 4:30 am Wednesday and Sunday, secrets in a root-only store, key-only SSH and a LAN-only firewall.
 
 ## Security
@@ -127,7 +127,7 @@ An always-on **Raspberry Pi 5** at home writes the coaching notes. The agent's c
 ## Quality
 
 - **445 automated tests** (Vitest). Most cover the pure logic: goal and weight-plan math, the week planner, color contrast in both themes, chart ranges, AI reply validation, the model race (slow model gets a backup, failures hand off, time budget), the Content Security Policy, account and invite rules, cardio unit conversion, the database helpers (against a shared fake Supabase client), and more.
-- **The database rules are tested on a real Postgres.** Every migration is applied in order to an in-memory Postgres ([PGlite](https://pglite.dev)) with a small stand-in for Supabase's auth schema, then tests check that row-level security is on for every table and keeps each person's rows private, that sign-up refuses missing, used and expired invite codes (and accepts an armed one for Google), that only the admin can list users or create invites, the 25-account cap, the wait-list (visitors can join but never read it or flood it), the AI daily limit, that the shared demo login can't be changed, that the coach's two logins can't reach anything beyond their one function each, that workout links off the allowlist are refused, and exactly which functions each API role may call ([`supabase/tests/`](supabase/tests/)). They run in about a second on every pull request.
+- **The database rules are tested on a real Postgres.** Every migration is applied in order to an in-memory Postgres ([PGlite](https://pglite.dev)) with a small stand-in for Supabase's auth schema, then tests check that row-level security is on for every table and keeps each person's rows private, that sign-up refuses missing, used and expired invite codes (and accepts an armed one for Google), that only the admin can list users or create invites, the 25-account cap, the wait-list (visitors can join but never read it or flood it), the AI daily limit, that the shared demo login can't be changed, that the coach's two logins can't reach anything beyond their one function each, that workout links off the allowlist are refused, that applying, skipping and undoing advice changes only your own exercise, that notes exactly as the Pi writes them are accepted, and exactly which functions each API role may call ([`supabase/tests/`](supabase/tests/)). They run in about a second on every pull request.
 - **A performance test** times the Fitness page's data loading against a simulated 50 ms database and fails if a day takes more than 2 round trips.
 - **CI on every pull request** (about 30 seconds): package signature check, dependency audit, ESLint, TypeScript type check and all tests, plus Vercel's preview build. Both must pass before anything merges.
 
@@ -193,7 +193,7 @@ Requires Node.js 24 (see [`.nvmrc`](.nvmrc)) and a free [Supabase](https://supab
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | All 445 tests, including the database rules on PGlite (about 5 s, no Supabase needed) |
+| `npm test` | All 491 tests, including the database rules on PGlite (about 5 s, no Supabase needed) |
 | `npm run lint` | ESLint |
 | `npx tsc --noEmit` | TypeScript type check |
 | `npm run build` | Production build |

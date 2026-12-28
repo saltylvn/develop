@@ -1,9 +1,11 @@
 "use server";
 
-import { currentUserId, INVALID_DATE, SAVE_FAILED, SIGN_IN_AGAIN, type ActionResult } from "@/lib/actionResult";
+import { revalidatePath } from "next/cache";
+import { currentUserId, failedSave, INVALID_DATE, SAVE_FAILED, SIGN_IN_AGAIN, type ActionResult } from "@/lib/actionResult";
 import { DEMO_PANEL, EMPTY_PANEL, type CoachPanelData } from "@/lib/coach";
 import { isValidDateKey } from "@/lib/dates";
 import { isDemoEmail } from "@/lib/demo";
+import { isAdviceAction, isAdviceState, MAX_ADVICE, type AdviceAction, type AdviceState } from "@/lib/liftingAdvice";
 import { createClient } from "@/lib/supabase/server";
 import { loadCoachPanel } from "@/lib/workouts/queries";
 
@@ -30,6 +32,37 @@ export async function rateCoachNote(input: {
   if (error || data !== true) return SAVE_FAILED;
 
   return { ok: true };
+}
+
+// Apply, skip or undo one of your coach's suggestions for your lifting plan. The browser only says
+// which suggestion: the new sets, reps or exercise come from the saved advice, inside the database,
+// which also refuses ("stale") if you've changed that exercise since.
+export async function decideLiftingAdvice(input: {
+  forDate: string;
+  item: number;
+  action: AdviceAction;
+}): Promise<{ ok: true; state: AdviceState } | { ok: false; message: string }> {
+  // Never trust the browser: check everything it sent.
+  if (!isValidDateKey(input.forDate)) return { ok: false, message: "Invalid date." };
+  if (!Number.isInteger(input.item) || input.item < 0 || input.item >= MAX_ADVICE) return { ok: false, message: "Unknown suggestion." };
+  if (!isAdviceAction(input.action)) return { ok: false, message: "Unknown choice." };
+
+  const supabase = await createClient();
+  if (!(await currentUserId(supabase))) return { ok: false, message: "Please sign in again." };
+
+  const { data, error } = await supabase.rpc("decide_lifting_advice", {
+    p_for_date: input.forDate,
+    p_item: input.item,
+    p_action: input.action,
+  });
+  if (error) {
+    const failed = failedSave(error);
+    return failed.ok ? { ok: false, message: "Couldn't save. Please try again." } : failed;
+  }
+  if (!isAdviceState(data)) return { ok: false, message: "That suggestion isn't there any more. Reload the page." };
+  revalidatePath("/plan");
+  revalidatePath("/workouts");
+  return { ok: true, state: data };
 }
 
 // The coach's notes for a day, loaded when you open the coach (from any tab). The demo account

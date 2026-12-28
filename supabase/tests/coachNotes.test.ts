@@ -201,7 +201,7 @@ describe("the app: my_coach_panel and rate_coach_note", () => {
   it("never shows anyone else's notes", async () => {
     await save("daily", today, DAILY);
     const p = await panel(OTHER, today);
-    expect(p).toEqual({ daily: null, weekly: null, last_week: null, workouts: null });
+    expect(p).toEqual({ daily: null, weekly: null, last_week: null, workouts: null, advice_ready: false });
   });
 
   it("can't read coach.notes directly", async () => {

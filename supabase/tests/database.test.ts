@@ -349,10 +349,12 @@ describe("what the API roles can call", () => {
     expect(rows.map((r) => r.name)).toEqual([
       "admin_list_users",
       "arm_invite_code",
+      "decide_lifting_advice", // apply, skip or undo advice on your own plan only (liftingAdvice.test.ts)
       "invite_code_ok",
       "is_admin",
       "my_coach_panel", // your own coach notes only (coachNotes.test.ts)
       "my_coach_plans", // your own recent workout picks only, for the Plan tab (coachWorkouts.test.ts)
+      "my_lifting_advice", // your own newest lifting advice only (liftingAdvice.test.ts)
       "rate_coach_note", // thumbs up/down on your own notes only
       "request_access",
       "reset_demo_data",

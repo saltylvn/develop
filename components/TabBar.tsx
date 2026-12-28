@@ -52,7 +52,7 @@ export default function TabBar() {
       .then((loaded) => {
         writeStore(PLANS_CHECKED_KEY, String(Date.now()));
         // Never for the demo account: its plans are samples.
-        if (!loaded.demo && loaded.panel.workouts?.forDate === today) writeStore(PLANS_NEW_KEY, today);
+        if (!loaded.demo && (loaded.panel.adviceReady || loaded.panel.workouts?.forDate === today)) writeStore(PLANS_NEW_KEY, today);
       })
       .catch(() => {
         // Offline, or the login ran out: nothing is remembered, so the next tab change asks again.
