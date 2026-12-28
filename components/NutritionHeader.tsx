@@ -4,7 +4,7 @@ import Icon from "@/components/Icon";
 import TodayPill from "@/components/TodayPill";
 import { PageHead, Stripe } from "@/components/ui";
 import WeekStrip, { type WeekDay } from "@/components/WeekStrip";
-import { addDays, formatShortDate } from "@/lib/dates";
+import { addDays, formatPageDate } from "@/lib/dates";
 
 const arrowClass = "flex h-11 w-8 shrink-0 items-center justify-center rounded-full text-muted active:bg-card-2";
 
@@ -35,7 +35,7 @@ export default function NutritionHeader({
         Weight
       </Link>
       <Stripe label="Nutrition" />
-      <PageHead title="Nutrition" sub={formatShortDate(date)} action={<TodayPill dateKey={date} href="/food" />} />
+      <PageHead title="Nutrition" sub={formatPageDate(date)} action={<TodayPill dateKey={date} href="/food" />} />
 
       {/* This week: a ring on each day you logged food. */}
       <div className="flex items-center rounded-2xl bg-card px-0.5">

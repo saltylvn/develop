@@ -3,6 +3,7 @@ import {
   addDays,
   formatDayNumber,
   formatFullDate,
+  formatPageDate,
   formatShortDate,
   formatShortMonth,
   formatWeekday,
@@ -120,5 +121,7 @@ describe("formatting", () => {
     expect(formatDayNumber("2026-10-05")).toBe("5");
     expect(formatFullDate("2026-10-05")).toBe("Oct 5, 2026");
     expect(formatShortDate("2026-11-18")).toBe("Wed, Nov 18");
+    expect(formatPageDate("2026-12-28")).toBe("Monday, Dec 28");
+    expect(formatPageDate("2026-12-30")).toBe("Wednesday, Dec 30");
   });
 });

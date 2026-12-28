@@ -10,7 +10,7 @@ import WeightProgress from "@/components/WeightProgress";
 import WeightWeekStrip from "@/components/WeightWeekStrip";
 import { currentUserId } from "@/lib/actionResult";
 import { DATABASE_BEHIND_MESSAGE } from "@/lib/dbErrors";
-import { formatShortDate, isValidDateKey } from "@/lib/dates";
+import { formatPageDate, isValidDateKey } from "@/lib/dates";
 import { chosenPace, goalNumbers, planSummary, recentTrend, weighInsSinceStart } from "@/lib/weightPlan";
 import { loadWeightData } from "@/lib/weightQueries";
 import { createClient } from "@/lib/supabase/server";
@@ -55,7 +55,7 @@ export default async function WeightPage({
           in the same places on each. */}
       <header className="space-y-4">
         <Stripe label="Weight" />
-        <PageHead title="Weight" sub={formatShortDate(date)} action={<TodayPill dateKey={date} href="/weight" />} />
+        <PageHead title="Weight" sub={formatPageDate(date)} action={<TodayPill dateKey={date} href="/weight" />} />
 
         {/* This week, with a sand ring on each day you weighed in. Tap a day to weigh in for it. */}
         <WeightWeekStrip date={date} logged={data.weekLogged} />
