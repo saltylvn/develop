@@ -1,22 +1,23 @@
 import { redirect } from "next/navigation";
 import GoToToday from "@/components/GoToToday";
+import LiftingAdviceCard from "@/components/LiftingAdviceCard";
 import PlanPicks from "@/components/PlanPicks";
 import PlanSeen from "@/components/PlanSeen";
 import Icon from "@/components/Icon";
 import { PageHead, Panel, Stripe } from "@/components/ui";
 import WeekSetup from "@/components/WeekSetup";
-import { demoPlans } from "@/lib/coach";
 import { formatPageDate, formatShortDate, isValidDateKey } from "@/lib/dates";
 import { isDemoEmail } from "@/lib/demo";
+import { demoAdvice } from "@/lib/liftingAdvice";
 import { createClient } from "@/lib/supabase/server";
 import { weekPlanPath } from "@/lib/workouts/plan";
-import { loadCoachPlans } from "@/lib/workouts/queries";
+import { loadCoachPlans, loadLiftingAdvice } from "@/lib/workouts/queries";
 import { loadWorkoutDays } from "@/lib/workouts/seed";
 
-// The Plan tab: your week (which days you lift and do cardio) on top, then the workout plans
-// your coach found for you to consider. The newest set is open at
-// the top; the earlier ones are folded up underneath (tap one to open it). The coach (the Raspberry
-// Pi agent) looks for new ones on Wednesdays and Sundays; the app only reads and shows them.
+// The Plan tab: your week (which days you lift and do cardio) on top, then your coach's advice on
+// your lifting plan: up to three changes, each with a reason and the article it came from. Nothing
+// changes until you tap Apply. The coach (the Raspberry Pi agent) writes new advice on Wednesdays
+// and Sundays. Until its first advice arrives, the article picks it used to send show instead.
 export default async function PlanPage({
   searchParams,
 }: {
@@ -32,11 +33,12 @@ export default async function PlanPage({
   if (!data?.claims.sub) redirect("/login");
   // The demo account never gets real plans from the coach, so it shows fixed samples.
   const demo = isDemoEmail(data.claims.email, process.env.DEMO_EMAIL);
-  // Your week's days and the coach's picks, in one trip to the database.
-  const [days, plans] = await Promise.all([
+  // Your week's days and the coach's advice, in one trip to the database.
+  const [days, advice] = await Promise.all([
     loadWorkoutDays(supabase, data.claims.sub),
-    demo ? demoPlans(date) : loadCoachPlans(supabase, date),
+    demo ? demoAdvice(date) : loadLiftingAdvice(supabase),
   ]);
+  const plans = advice ? [] : await loadCoachPlans(supabase, date);
   const [latest, ...earlier] = plans;
 
   return (
@@ -55,25 +57,32 @@ export default async function PlanPage({
         <WeekSetup days={days} editPlanHref={weekPlanPath(date)} />
       </section>
 
-      {!latest ? (
+      {advice ? (
+        <>
+          {!demo && <PlanSeen latest={advice.forDate} />}
+          {/* key: new advice starts afresh instead of keeping the last one's taps. */}
+          <LiftingAdviceCard key={advice.forDate} advice={advice} demo={demo} />
+          <p className="px-1 font-mono text-xs text-muted">new advice on wednesdays and sundays</p>
+        </>
+      ) : !latest ? (
         <section className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">
-          No plans from your coach yet. New ones arrive on Wednesdays and Sundays.
+          No lifting advice from your coach yet. It arrives on Wednesdays and Sundays.
         </section>
       ) : (
         <>
           {/* Remember, on this phone, that you've seen these (clears the dot on the tab bar). */}
-          {!demo && <PlanSeen latest={latest.forDate} />}
+          <PlanSeen latest={latest.forDate} />
 
           <Panel
             title="Coach picks"
             icon="plan"
             action={
               <span className="font-mono text-xs text-muted">
-                {demo ? "sample" : "latest"} · {formatShortDate(latest.forDate)}
+                latest · {formatShortDate(latest.forDate)}
               </span>
             }
           >
-            <PlanPicks saved={latest} demo={demo} />
+            <PlanPicks saved={latest} />
           </Panel>
 
           {earlier.length > 0 && (
@@ -92,7 +101,7 @@ export default async function PlanPage({
                     <Icon name="chevronDown" size={18} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
                   </summary>
                   <div className="border-t border-border">
-                    <PlanPicks saved={plan} demo={demo} headline={false} />
+                    <PlanPicks saved={plan} headline={false} />
                   </div>
                 </details>
               ))}

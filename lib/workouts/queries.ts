@@ -12,6 +12,7 @@ import {
   type Saved,
   type WorkoutsNote,
 } from "../coach";
+import { parseLiftingAdvice, type LiftingAdvice } from "../liftingAdvice";
 import { parseGymBarcode, type GymBarcode } from "../gymBarcode";
 import { priorityNames, type PriorityLift } from "../priorityLifts";
 import { restPlanFromRow, type RestPlan } from "../restPlan";
@@ -302,6 +303,13 @@ export async function loadCoachPlans(supabase: SupabaseClient, today: string): P
   if (!error) return parseCoachPlans(data);
   const { workouts } = await loadCoachPanel(supabase, today);
   return workouts ? [workouts] : [];
+}
+
+/** The Plan tab: your coach's newest lifting plan advice, or null when there's none yet (or its SQL
+ * step, 20261228000000_lifting_advice.sql, hasn't been run). */
+export async function loadLiftingAdvice(supabase: SupabaseClient): Promise<LiftingAdvice | null> {
+  const { data, error } = await supabase.rpc("my_lifting_advice");
+  return error ? null : parseLiftingAdvice(data);
 }
 
 export type FitnessPageData = {

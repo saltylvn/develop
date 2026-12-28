@@ -8,11 +8,9 @@ import { allowedLink, type Saved, type WorkoutsNote } from "@/lib/coach";
 // fitness sites (checked in the database and again here); anything else shows as plain text.
 export default function PlanPicks({
   saved,
-  demo,
   headline = true,
 }: {
   saved: Saved<WorkoutsNote>;
-  demo: boolean;
   headline?: boolean; // false when the fold-up line above already shows it
 }) {
   const { plan_summary, picks } = saved.note;
@@ -46,12 +44,9 @@ export default function PlanPicks({
           </li>
         ))}
       </ol>
-      {/* The demo account's plans are samples, so there's nothing to rate. */}
-      {!demo && (
-        <div className="px-4 py-2">
-          <CoachRate kind="workouts" forDate={saved.forDate} current={saved.feedback} />
-        </div>
-      )}
+      <div className="px-4 py-2">
+        <CoachRate kind="workouts" forDate={saved.forDate} current={saved.feedback} />
+      </div>
     </div>
   );
 }

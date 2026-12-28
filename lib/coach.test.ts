@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   allowedLink,
-  demoPlans,
   EMPTY_PANEL,
   lastPickDay,
   parseCoachPanel,
@@ -149,22 +148,11 @@ describe("shouldLookForPlans", () => {
   });
 });
 
-describe("the demo account's sample plans", () => {
+describe("lastPickDay", () => {
   it("finds the last Wednesday or Sunday", () => {
     expect(lastPickDay("2026-11-21")).toBe("2026-11-18"); // Saturday -> Wednesday
     expect(lastPickDay("2026-11-22")).toBe("2026-11-22"); // Sunday itself
     expect(lastPickDay("2026-11-24")).toBe("2026-11-22"); // Tuesday -> Sunday
     expect(lastPickDay("2026-11-18")).toBe("2026-11-18"); // Wednesday itself
-  });
-
-  it("dates the samples on the last two pick days", () => {
-    expect(demoPlans("2026-11-21").map((p) => p.forDate)).toEqual(["2026-11-18", "2026-11-15"]);
-    expect(demoPlans("2026-11-22").map((p) => p.forDate)).toEqual(["2026-11-22", "2026-11-18"]);
-  });
-
-  it("would pass the same checks as real picks (allowlisted links, text sizes)", () => {
-    const samples = demoPlans("2026-11-21");
-    const asSaved = samples.map((p) => ({ for_date: p.forDate, note: p.note, feedback: p.feedback }));
-    expect(parseCoachPlans(asSaved)).toEqual(samples);
   });
 });
