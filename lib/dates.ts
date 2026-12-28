@@ -73,6 +73,10 @@ export const formatFullDate = (key: string) =>
 export const formatShortDate = (key: string) =>
   format(key, { weekday: "short", month: "short", day: "numeric" });
 
+// "Monday, Dec 28": the date under a page's title.
+export const formatPageDate = (key: string) =>
+  format(key, { weekday: "long", month: "short", day: "numeric" });
+
 /** Whole days from `from` to `to` (negative if `to` is earlier). */
 export function daysBetween(from: string, to: string): number {
   const [y1, m1, d1] = parts(from);

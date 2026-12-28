@@ -4,7 +4,7 @@ import Icon from "@/components/Icon";
 import TodayPill from "@/components/TodayPill";
 import { PageHead, Stripe } from "@/components/ui";
 import WorkoutWeekStrip from "@/components/WorkoutWeekStrip";
-import { addDays, formatShortDate, isoWeekday, weekDays } from "@/lib/dates";
+import { addDays, formatPageDate, isoWeekday, weekDays } from "@/lib/dates";
 import type { WorkoutDay } from "@/lib/workouts/plan";
 
 const arrowClass = "flex h-11 w-8 shrink-0 items-center justify-center rounded-full text-muted active:bg-card-2";
@@ -31,7 +31,7 @@ export default function FitnessHeader({
   return (
     <header className="space-y-4">
       <Stripe label="Fitness" />
-      <PageHead title="Fitness" sub={formatShortDate(date)} action={<TodayPill dateKey={date} href={basePath} />} />
+      <PageHead title="Fitness" sub={formatPageDate(date)} action={<TodayPill dateKey={date} href={basePath} />} />
 
       {/* The gym check-in barcode, first: it's what you need as you walk in. */}
       {barcode}

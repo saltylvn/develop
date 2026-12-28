@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 import { PageHead, Panel, Stripe } from "@/components/ui";
 import WeekSetup from "@/components/WeekSetup";
 import { demoPlans } from "@/lib/coach";
-import { formatShortDate, isValidDateKey } from "@/lib/dates";
+import { formatPageDate, formatShortDate, isValidDateKey } from "@/lib/dates";
 import { isDemoEmail } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import { weekPlanPath } from "@/lib/workouts/plan";
@@ -43,7 +43,7 @@ export default async function PlanPage({
     <div className="space-y-4">
       <header className="space-y-4">
         <Stripe label="Plan" />
-        <PageHead title="Plan" sub={formatShortDate(date)} />
+        <PageHead title="Plan" sub={formatPageDate(date)} />
       </header>
 
       {/* Your week: which days are lifting and cardio days (the rest are rest days), with a link to
