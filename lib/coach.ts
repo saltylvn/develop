@@ -21,9 +21,9 @@ export type CoachPanelData = {
 export const EMPTY_PANEL: CoachPanelData = { daily: null, weekly: null, lastWeek: null, workouts: null, adviceReady: false };
 
 // The only sites a workout link may point to: the same list the database enforces
-// (coach.allowed_link in 20261118000000_coach_workouts.sql). Anything else is shown as plain text.
+// (coach.allowed_link in 20261229000000_more_publishers.sql). Anything else is shown as plain text.
 const ALLOWED_LINK =
-  /^https:\/\/(www\.)?(menshealth\.com|mensjournal\.com|muscleandfitness\.com|boxrox\.com|nerdfitness\.com|strongerbyscience\.com|legionathletics\.com)\/[A-Za-z0-9._~%/?#=&+:,;@!$()*-]*$/;
+  /^https:\/\/(www\.)?(menshealth\.com|mensjournal\.com|muscleandfitness\.com|boxrox\.com|nerdfitness\.com|strongerbyscience\.com|legionathletics\.com|outlift\.com|barbellmedicine\.com)\/[A-Za-z0-9._~%/?#=&+:,;@!$()*-]*$/;
 
 export function allowedLink(url: unknown): url is string {
   return typeof url === "string" && url.length <= 500 && ALLOWED_LINK.test(url);
