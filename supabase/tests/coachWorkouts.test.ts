@@ -103,6 +103,21 @@ describe("saving workout picks", () => {
   });
 });
 
+describe("the publishers", () => {
+  it.each([
+    ["https://outlift.com/hypertrophy-training-guide/", true],
+    ["https://www.barbellmedicine.com/blog/x/", true],
+    ["https://legionathletics.com/x/", true],
+    ["https://www.menshealth.com/fitness/a1/", true], // no longer read, but older notes link there
+    ["https://notoutlift.com/x", false],
+    ["https://outlift.com.evil.io/x", false],
+    ["http://outlift.com/x", false],
+  ])("%s: %s", async (url, allowed) => {
+    const { rows } = await db.query<{ ok: boolean }>("select coach.allowed_link($1) as ok", [url]);
+    expect(rows[0].ok).toBe(allowed);
+  });
+});
+
 describe("the app", () => {
   it("shows the day's picks to their owner only, and rates them", async () => {
     await save(WORKOUTS);

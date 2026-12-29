@@ -96,6 +96,9 @@ describe("workout picks", () => {
 
   it("checks links the same way the database does", () => {
     expect(allowedLink("https://nerdfitness.com/blog/x/")).toBe(true);
+    expect(allowedLink("https://outlift.com/hypertrophy-training-guide/")).toBe(true);
+    expect(allowedLink("https://www.barbellmedicine.com/blog/x/")).toBe(true);
+    expect(allowedLink("https://notoutlift.com/x")).toBe(false);
     expect(allowedLink("https://www.menshealth.com.evil.io/x")).toBe(false);
     expect(allowedLink('https://www.menshealth.com/x"onclick=y')).toBe(false);
     expect(allowedLink("https://www.menshealth.com/a b")).toBe(false);
