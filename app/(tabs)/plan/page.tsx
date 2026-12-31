@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import GoToToday from "@/components/GoToToday";
 import LiftingAdviceCard from "@/components/LiftingAdviceCard";
+import NextStepsList from "@/components/NextStepsList";
 import PlanPicks from "@/components/PlanPicks";
 import PlanSeen from "@/components/PlanSeen";
 import Icon from "@/components/Icon";
@@ -9,13 +10,14 @@ import WeekSetup from "@/components/WeekSetup";
 import { formatPageDate, formatShortDate, isValidDateKey } from "@/lib/dates";
 import { isDemoEmail } from "@/lib/demo";
 import { demoAdvice } from "@/lib/liftingAdvice";
+import { loadNextSteps } from "@/lib/nextStepsQuery";
 import { createClient } from "@/lib/supabase/server";
 import { weekPlanPath } from "@/lib/workouts/plan";
 import { loadCoachPlans, loadLiftingAdvice } from "@/lib/workouts/queries";
 import { loadWorkoutDays } from "@/lib/workouts/seed";
 
-// The Plan tab: your week (which days you lift and do cardio) on top, then your coach's advice on
-// your lifting plan: up to three changes, each with a reason and the article it came from. Nothing
+// The Plan tab: your week (which days you lift and do cardio) on top, then what to do next (worked
+// out from your own log, each step with the numbers behind it), then your coach's advice on your lifting plan: up to three changes, each with a reason and the article it came from. Nothing
 // changes until you tap Apply. The coach (the Raspberry Pi agent) writes new advice on Wednesdays
 // and Sundays. Until its first advice arrives, the article picks it used to send show instead.
 export default async function PlanPage({
@@ -33,10 +35,11 @@ export default async function PlanPage({
   if (!data?.claims.sub) redirect("/login");
   // The demo account never gets real plans from the coach, so it shows fixed samples.
   const demo = isDemoEmail(data.claims.email, process.env.DEMO_EMAIL);
-  // Your week's days and the coach's advice, in one trip to the database.
-  const [days, advice] = await Promise.all([
+  // Your week's days, the coach's advice and the next steps from your log, in one trip to the database.
+  const [days, advice, steps] = await Promise.all([
     loadWorkoutDays(supabase, data.claims.sub),
     demo ? demoAdvice(date) : loadLiftingAdvice(supabase),
+    loadNextSteps(supabase, data.claims.sub, date), // the demo too: its sample log is real data here
   ]);
   const plans = advice ? [] : await loadCoachPlans(supabase, date);
   const [latest, ...earlier] = plans;
@@ -56,6 +59,10 @@ export default async function PlanPage({
         </h2>
         <WeekSetup days={days} editPlanHref={weekPlanPath(date)} />
       </section>
+
+      <Panel title="What to do next" icon="target" action={<span className="font-mono text-xs text-muted">from your log</span>}>
+        <NextStepsList data={steps} />
+      </Panel>
 
       {advice ? (
         <>

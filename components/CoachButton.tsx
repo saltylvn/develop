@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { loadCoach } from "@/app/(tabs)/coach-actions";
 import CoachRate from "@/components/CoachRate";
 import Icon from "@/components/Icon";
+import NextStepsList from "@/components/NextStepsList";
 import { useToday } from "@/components/useToday";
 import {
   EMPTY_TEXT,
@@ -17,18 +18,21 @@ import {
   type WeeklyNote,
 } from "@/lib/coach";
 import { isoWeekday } from "@/lib/dates";
+import type { NextSteps } from "@/lib/nextSteps";
 
 // The coach: a line icon in the top bar of every page (components/TopBar.tsx). Tapping it drops
 // the coaching window down from the top of the screen: today's note (on Sunday, the weekly review),
 // with thumbs up / down and a Hide button. The note loads only when you open it, so pages don't wait on it.
 // Notes come from the Raspberry Pi coach and are shown as plain text. The workout plans it finds
 // (Wednesdays and Sundays) live on the Plan tab; on those days this window just links to them.
+// Under the note is what to do next, worked out from your log (the same steps as on the Plan tab).
 
 export default function CoachButton() {
   const today = useToday();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<CoachPanelData | null>(null);
+  const [steps, setSteps] = useState<NextSteps | null>(null);
   const [demo, setDemo] = useState(false);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [showLastWeek, setShowLastWeek] = useState(false);
@@ -41,6 +45,7 @@ export default function CoachButton() {
       startLoading(async () => {
         const loaded = await loadCoach(today);
         setPanel(loaded.panel);
+        setSteps(loaded.steps);
         setDemo(loaded.demo);
         setLoadedFor(today);
       });
@@ -64,7 +69,10 @@ export default function CoachButton() {
   const view = panel && today ? panelView(today, panel, isoWeekday(today)) : null;
   // New plans came in today? Then offer a way over to the Plan tab, where they're shown
   // (not when you're already on it).
-  const newPlans = Boolean(today) && panel?.workouts?.forDate === today && !pathname.startsWith("/plan");
+  // The steps from your log replace the note's own focuses: one set of recommendations, each with its
+  // reasons. The note's focuses only show when there are no steps.
+  const ownFocuses = !steps?.steps.length;
+  const newPlans = Boolean(today) && (panel?.workouts?.forDate === today || panel?.adviceReady) && !pathname.startsWith("/plan");
 
   return (
     <>
@@ -124,13 +132,22 @@ export default function CoachButton() {
               </Link>
             )}
 
-            {!loading && view?.kind === "weekly" && <WeeklyBody saved={view.review} demo={demo} />}
-            {!loading && view?.kind === "daily" && !showLastWeek && <DailyBody saved={view.note} demo={demo} />}
+            {!loading && view?.kind === "weekly" && <WeeklyBody saved={view.review} demo={demo} focuses={ownFocuses} />}
+            {!loading && view?.kind === "daily" && !showLastWeek && <DailyBody saved={view.note} demo={demo} focuses={ownFocuses} />}
             {!loading && view?.kind === "empty" && !showLastWeek && <p className="text-sm text-muted">{EMPTY_TEXT}</p>}
+
+            {!loading && view && !showLastWeek && (
+              <section aria-label="What to do next" className="space-y-2">
+                <h3 className="text-sm font-semibold text-muted">What to do next, from your log</h3>
+                <div className="overflow-hidden rounded-2xl bg-card">
+                  <NextStepsList data={steps} onNavigate={() => setOpen(false)} />
+                </div>
+              </section>
+            )}
 
             {!loading && view && view.kind !== "weekly" && view.lastWeek && (
               <>
-                {showLastWeek && <WeeklyBody saved={view.lastWeek} demo={demo} />}
+                {showLastWeek && <WeeklyBody saved={view.lastWeek} demo={demo} focuses />}
                 <button
                   type="button"
                   onClick={() => setShowLastWeek((v) => !v)}
@@ -180,7 +197,7 @@ function Safety({ notes }: { notes: string[] }) {
   );
 }
 
-function DailyBody({ saved, demo }: { saved: Saved<DailyNote>; demo: boolean }) {
+function DailyBody({ saved, demo, focuses }: { saved: Saved<DailyNote>; demo: boolean; focuses: boolean }) {
   const n = saved.note;
   return (
     <div className="space-y-4">
@@ -188,13 +205,14 @@ function DailyBody({ saved, demo }: { saved: Saved<DailyNote>; demo: boolean }) 
       <Safety notes={n.safety} />
       <Section title="Yesterday" items={n.yesterday ? [n.yesterday] : []} />
       <Section title="This week so far" items={n.week_so_far ? [n.week_so_far] : []} />
-      <Section title="Today's focus" items={n.focuses} />
+      {focuses && <Section title="Today's focus" items={n.focuses} />}
+      {!demo && <p className="font-mono text-xs text-muted">written this morning from your log up to yesterday</p>}
       {!demo && <CoachRate kind="daily" forDate={saved.forDate} current={saved.feedback} />}
     </div>
   );
 }
 
-function WeeklyBody({ saved, demo }: { saved: Saved<WeeklyNote>; demo: boolean }) {
+function WeeklyBody({ saved, demo, focuses }: { saved: Saved<WeeklyNote>; demo: boolean; focuses: boolean }) {
   const n = saved.note;
   return (
     <div className="space-y-4">
@@ -202,7 +220,7 @@ function WeeklyBody({ saved, demo }: { saved: Saved<WeeklyNote>; demo: boolean }
       <Safety notes={n.safety} />
       <Section title="Wins" items={n.wins} />
       <Section title="Trends" items={n.trends} />
-      <Section title="Next week's focus" items={n.focuses} />
+      {focuses && <Section title="Next week's focus" items={n.focuses} />}
       {!demo && <CoachRate kind="weekly" forDate={saved.forDate} current={saved.feedback} />}
     </div>
   );

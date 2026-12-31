@@ -6,6 +6,8 @@ import { DEMO_PANEL, EMPTY_PANEL, type CoachPanelData } from "@/lib/coach";
 import { isValidDateKey } from "@/lib/dates";
 import { isDemoEmail } from "@/lib/demo";
 import { isAdviceAction, isAdviceState, MAX_ADVICE, type AdviceAction, type AdviceState } from "@/lib/liftingAdvice";
+import { loadNextSteps } from "@/lib/nextStepsQuery";
+import type { NextSteps } from "@/lib/nextSteps";
 import { createClient } from "@/lib/supabase/server";
 import { loadCoachPanel } from "@/lib/workouts/queries";
 
@@ -65,15 +67,18 @@ export async function decideLiftingAdvice(input: {
   return { ok: true, state: data };
 }
 
-// The coach's notes for a day, loaded when you open the coach (from any tab). The demo account
-// never gets real notes, so it gets a fixed sample.
-export async function loadCoach(day: string): Promise<{ panel: CoachPanelData; demo: boolean }> {
-  if (!isValidDateKey(day)) return { panel: EMPTY_PANEL, demo: false };
+// The coach's note for a day and what to do next, loaded when you open the coach (from any tab). The
+// demo account never gets real notes, so it gets a fixed sample; its next steps come from its sample log.
+export async function loadCoach(day: string): Promise<{ panel: CoachPanelData; steps: NextSteps | null; demo: boolean }> {
+  const nothing = { panel: EMPTY_PANEL, steps: null, demo: false };
+  if (!isValidDateKey(day)) return nothing;
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims.sub) return { panel: EMPTY_PANEL, demo: false };
-  if (isDemoEmail(claims.claims.email, process.env.DEMO_EMAIL) && DEMO_PANEL.daily) {
-    return { panel: { ...DEMO_PANEL, daily: { ...DEMO_PANEL.daily, forDate: day } }, demo: true };
-  }
-  return { panel: await loadCoachPanel(supabase, day), demo: false };
+  if (!claims?.claims.sub) return nothing;
+  const demo = isDemoEmail(claims.claims.email, process.env.DEMO_EMAIL) && DEMO_PANEL.daily !== null;
+  const [panel, steps] = await Promise.all([
+    demo ? { ...DEMO_PANEL, daily: { ...DEMO_PANEL.daily!, forDate: day } } : loadCoachPanel(supabase, day),
+    loadNextSteps(supabase, claims.claims.sub, day),
+  ]);
+  return { panel, steps, demo };
 }
