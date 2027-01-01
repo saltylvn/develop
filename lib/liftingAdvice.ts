@@ -6,7 +6,10 @@ import { allowedLink, lastPickDay } from "./coach";
 import { isValidDateKey } from "./dates";
 
 export type AdviceTarget = { name: string; sets: number | null; rep_min: number | null; rep_max: number | null };
-export type AdviceSource = { title: string; source: string; url: string };
+/** The publisher the coach gives for an article you uploaded (the same words as on the Pi and in the SQL). */
+export const YOUR_UPLOAD = "Your upload";
+/** `url` is null for one of your uploads: linkUploads adds the link you saved with it, if any. */
+export type AdviceSource = { title: string; source: string; url: string | null };
 type Common = { weekday: number | null; logReason: string; articleReason: string; source: AdviceSource };
 export type AdviceItem =
   | (Common & { type: "alternative" | "adjustment"; from: AdviceTarget; to: AdviceTarget; basis: "log" | "article" | "muscles" })
@@ -53,13 +56,16 @@ function adviceItem(v: unknown): AdviceItem | null {
   const publisher = text(v.source.source, 60);
   const articleReason = text(v.article_reason, 240);
   // No article, no suggestion.
-  if (!title || !publisher || !allowedLink(v.source.url) || !articleReason) return null;
+  const url = v.source.url;
+  const upload = publisher === YOUR_UPLOAD && url === null;
+  if (!title || !publisher || !articleReason) return null;
+  if (!upload && !allowedLink(url)) return null;
   const weekday = whole(v.weekday, 7);
   const common: Common = {
     weekday: weekday === "invalid" ? null : weekday,
     logReason: text(v.log_reason, 200) ?? "",
     articleReason,
-    source: { title, source: publisher, url: v.source.url },
+    source: { title, source: publisher, url: upload ? null : (url as string) },
   };
   const from = target(v.from);
   if (v.type === "improvement") {
@@ -85,6 +91,17 @@ export function parseLiftingAdvice(raw: unknown): LiftingAdvice | null {
     return item && isAdviceState(state) ? [{ index, item, state }] : [];
   });
   return { forDate: raw.for_date as string, headline, planSummary, items };
+}
+
+/** Adds the link of your own saved article to advice that cites it, found by its title. */
+export function linkUploads(advice: LiftingAdvice, articles: { title: string; url: string | null }[]): LiftingAdvice {
+  const items = advice.items.map((entry) => {
+    const { source } = entry.item;
+    if (source.source !== YOUR_UPLOAD) return entry;
+    const url = articles.find((a) => a.title === source.title)?.url ?? null;
+    return { ...entry, item: { ...entry.item, source: { ...source, url } } };
+  });
+  return { ...advice, items };
 }
 
 /** Where a change's new sets and reps (or new exercise) come from, in a few words. */

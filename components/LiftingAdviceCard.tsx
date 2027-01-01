@@ -5,7 +5,7 @@ import { decideLiftingAdvice } from "@/app/(tabs)/coach-actions";
 import Icon from "@/components/Icon";
 import { Panel } from "@/components/ui";
 import { formatShortDate } from "@/lib/dates";
-import { basisText, type AdviceAction, type AdviceItem, type AdviceState, type AdviceTarget, type LiftingAdvice } from "@/lib/liftingAdvice";
+import { basisText, type AdviceAction, type AdviceItem, type AdviceSource, type AdviceState, type AdviceTarget, type LiftingAdvice } from "@/lib/liftingAdvice";
 import { formatSetsReps } from "@/lib/workouts/plan";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -132,19 +132,7 @@ function Suggestion({
         <span className="text-muted">Article: </span>
         {item.articleReason}
       </p>
-      {/* parseLiftingAdvice only lets through links on the coach's fixed list of sites. */}
-      <a
-        href={item.source.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border bg-card-2 px-3 py-1.5 active:opacity-70"
-      >
-        <span className="min-w-0">
-          <span className="block text-sm">{item.source.title}</span>
-          <span className="block font-mono text-xs text-muted">{item.source.source}</span>
-        </span>
-        <Icon name="external" size={18} className="shrink-0 text-accent-ink" />
-      </a>
+      <Source source={item.source} />
       {state === "stale" ? (
         <p role="status" className="pt-1 font-mono text-xs text-muted">
           out of date: this exercise has changed since
@@ -178,6 +166,25 @@ function Suggestion({
       )}
       <Problem message={error} />
     </div>
+  );
+}
+
+/** The article behind a suggestion. Links are only ever on the coach's fixed list of sites
+ * (parseLiftingAdvice), or the one you saved with your own upload, which may have none. */
+function Source({ source }: { source: AdviceSource }) {
+  const box = "flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border bg-card-2 px-3 py-1.5";
+  const words = (
+    <span className="min-w-0">
+      <span className="block text-sm">{source.title}</span>
+      <span className="block font-mono text-xs text-muted">{source.source}</span>
+    </span>
+  );
+  if (!source.url) return <div className={box}>{words}</div>;
+  return (
+    <a href={source.url} target="_blank" rel="noopener noreferrer" className={`${box} active:opacity-70`}>
+      {words}
+      <Icon name="external" size={18} className="shrink-0 text-accent-ink" />
+    </a>
   );
 }
 

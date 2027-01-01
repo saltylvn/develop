@@ -85,7 +85,7 @@ describe("what the Pi may save", () => {
   // The contract between the two repos: notes exactly as the Pi's code writes them (made with made-up
   // data by its advice.py) must be accepted here and readable by the app.
   it("accepts notes as the Pi writes them, and the app can read every suggestion", async () => {
-    expect(piNotes.map((n) => n.items.length)).toEqual([2, 1, 0, 1, 0]);
+    expect(piNotes.map((n) => n.items.length)).toEqual([2, 1, 0, 1, 0, 2]);
     for (const note of piNotes) {
       await save(note);
       expect(parseLiftingAdvice(await advice())?.items).toHaveLength(note.items.length);
@@ -96,6 +96,8 @@ describe("what the Pi may save", () => {
     ["four suggestions", { ...ADVICE, items: [SWAP, ADJUST, TIP, TIP] }],
     ["no article", { ...ADVICE, items: [{ ...SWAP, source: null }] }],
     ["an off-list link", { ...ADVICE, items: [{ ...SWAP, source: { ...SOURCE, url: "https://evil.example.com/x" } }] }],
+    ["a link on an upload", { ...ADVICE, items: [{ ...SWAP, source: { ...SOURCE, source: "Your upload" } }] }],
+    ["a publisher's article without a link", { ...ADVICE, items: [{ ...SWAP, source: { ...SOURCE, url: null } }] }],
     ["a swap that also changes the sets", { ...ADVICE, items: [{ ...SWAP, to: { ...SWAP.to, sets: 5 } }] }],
     ["an adjustment that renames the exercise", { ...ADVICE, items: [{ ...ADJUST, to: { ...ADJUST.to, name: "Dips" } }] }],
     ["an adjustment that changes nothing", { ...ADVICE, items: [{ ...ADJUST, to: ADJUST.from }] }],

@@ -1,16 +1,19 @@
 import { redirect } from "next/navigation";
+import ArticleUpload from "@/components/ArticleUpload";
 import GoToToday from "@/components/GoToToday";
 import LiftingAdviceCard from "@/components/LiftingAdviceCard";
 import NextStepsList from "@/components/NextStepsList";
 import PlanPicks from "@/components/PlanPicks";
 import PlanSeen from "@/components/PlanSeen";
 import Icon from "@/components/Icon";
+import SavedArticles from "@/components/SavedArticles";
 import { PageHead, Panel, Stripe } from "@/components/ui";
 import WeekSetup from "@/components/WeekSetup";
 import { formatPageDate, formatShortDate, isValidDateKey } from "@/lib/dates";
 import { isDemoEmail } from "@/lib/demo";
-import { demoAdvice } from "@/lib/liftingAdvice";
+import { demoAdvice, linkUploads } from "@/lib/liftingAdvice";
 import { loadNextSteps } from "@/lib/nextStepsQuery";
+import { loadSavedArticles } from "@/lib/savedArticlesQuery";
 import { createClient } from "@/lib/supabase/server";
 import { weekPlanPath } from "@/lib/workouts/plan";
 import { loadCoachPlans, loadLiftingAdvice } from "@/lib/workouts/queries";
@@ -35,12 +38,15 @@ export default async function PlanPage({
   if (!data?.claims.sub) redirect("/login");
   // The demo account never gets real plans from the coach, so it shows fixed samples.
   const demo = isDemoEmail(data.claims.email, process.env.DEMO_EMAIL);
-  // Your week's days, the coach's advice and the next steps from your log, in one trip to the database.
-  const [days, advice, steps] = await Promise.all([
+  // Your week's days, the coach's advice, the next steps from your log and your articles, in one trip to the database.
+  const [days, coachAdvice, steps, articles] = await Promise.all([
     loadWorkoutDays(supabase, data.claims.sub),
     demo ? demoAdvice(date) : loadLiftingAdvice(supabase),
     loadNextSteps(supabase, data.claims.sub, date), // the demo too: its sample log is real data here
+    loadSavedArticles(supabase, data.claims.sub),
   ]);
+  // Advice from one of your own uploads gets the link you saved with it.
+  const advice = coachAdvice && linkUploads(coachAdvice, articles === "failed" ? [] : articles);
   const plans = advice ? [] : await loadCoachPlans(supabase, date);
   const [latest, ...earlier] = plans;
 
@@ -59,6 +65,10 @@ export default async function PlanPage({
         </h2>
         <WeekSetup days={days} editPlanHref={weekPlanPath(date)} />
       </section>
+
+      {/* Add an article by hand, then the ones you've added (nothing shows until there's one). */}
+      <ArticleUpload date={date} />
+      <SavedArticles articles={articles} />
 
       <Panel title="What to do next" icon="target" action={<span className="font-mono text-xs text-muted">from your log</span>}>
         <NextStepsList data={steps} />
