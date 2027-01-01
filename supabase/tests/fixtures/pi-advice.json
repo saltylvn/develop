@@ -125,5 +125,63 @@
     "headline": "No changes to suggest this time",
     "plan_summary": "Your plan has 3 exercises over 2 lifting days.",
     "items": []
+  },
+  {
+    "headline": "Changes to consider",
+    "plan_summary": "Your plan has 3 exercises over 2 lifting days.",
+    "items": [
+      {
+        "type": "adjustment",
+        "exercise_id": "00000000-0000-0000-0000-00000000aa02",
+        "weekday": 1,
+        "from": {
+          "name": "Bench Press",
+          "sets": 3,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "to": {
+          "name": "Bench Press",
+          "sets": 4,
+          "rep_min": 8,
+          "rep_max": 10
+        },
+        "tip": null,
+        "basis": "article",
+        "log_reason": "Your plan has 3 x 6-8.",
+        "article_reason": "Gives these sets and reps.",
+        "source": {
+          "title": "My Push Day",
+          "source": "Your upload",
+          "url": null
+        }
+      },
+      {
+        "type": "adjustment",
+        "exercise_id": "00000000-0000-0000-0000-00000000aa01",
+        "weekday": 1,
+        "from": {
+          "name": "Barbell Row",
+          "sets": 3,
+          "rep_min": 6,
+          "rep_max": 8
+        },
+        "to": {
+          "name": "Barbell Row",
+          "sets": 4,
+          "rep_min": 10,
+          "rep_max": 12
+        },
+        "tip": null,
+        "basis": "article",
+        "log_reason": "Your plan has 3 x 6-8.",
+        "article_reason": "Gives these sets and reps.",
+        "source": {
+          "title": "My Push Day",
+          "source": "Your upload",
+          "url": null
+        }
+      }
+    ]
   }
 ]

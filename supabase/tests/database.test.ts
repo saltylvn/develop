@@ -49,7 +49,7 @@ describe("migrations", () => {
     const { rows } = await db.query<{ count: number }>(
       "select count(*)::int as count from pg_tables where schemaname = 'public'",
     );
-    expect(rows[0].count).toBe(16);
+    expect(rows[0].count).toBe(17);
   });
 
   it("give every new account a profile", async () => {

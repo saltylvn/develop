@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allowedLink } from "./coach";
-import { basisText, demoAdvice, isAdviceAction, isAdviceState, parseLiftingAdvice } from "./liftingAdvice";
+import { basisText, demoAdvice, isAdviceAction, isAdviceState, linkUploads, parseLiftingAdvice, YOUR_UPLOAD } from "./liftingAdvice";
 
 const source = { title: "Guide", source: "Legion", url: "https://legionathletics.com/x/" };
 const from = { name: "Row", sets: 3, rep_min: 8, rep_max: 10 };
@@ -31,7 +31,17 @@ describe("parseLiftingAdvice", () => {
     expect(advice?.items.map((i) => i.index)).toEqual([1]);
   });
 
+  it("reads advice from your own upload and adds the link you saved with it", () => {
+    const upload = { title: "My push day", source: YOUR_UPLOAD, url: null };
+    const advice = parseLiftingAdvice(row([{ ...adjust, source: upload }, tip]))!;
+    expect(advice.items[0].item.source).toEqual(upload);
+    const urls = (articles: { title: string; url: string | null }[]) => linkUploads(advice, articles).items.map((i) => i.item.source.url);
+    expect(urls([{ title: "My push day", url: "https://example.com/push" }])).toEqual(["https://example.com/push", source.url]);
+    expect(urls([])).toEqual([null, source.url]); // removed since: no link, and nothing breaks
+  });
+
   it.each([
+    ["a publisher's article without a link", { ...adjust, source: { ...source, url: null } }],
     ["no article", { ...adjust, source: null }],
     ["no reason from the article", { ...adjust, article_reason: "" }],
     ["no new target", { ...adjust, to: null }],
