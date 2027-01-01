@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanUrl, findExercises, MAX_BODY, parseSavedArticles, readArticle, siteName } from "./savedArticles";
+import { cleanUrl, findExercises, MAX_BODY, parseSavedArticles, readArticle, siteName, withoutExercise } from "./savedArticles";
 import { loadSavedArticles } from "./savedArticlesQuery";
 import { fakeSupabase } from "./testing/fakeSupabase";
 
@@ -114,5 +114,54 @@ describe("saved rows", () => {
     expect(await load([row])).toHaveLength(1);
     expect(await load({ error: { code: "PGRST205" } })).toEqual([]);
     expect(await load({ error: { code: "XX000" } })).toBe("failed");
+  });
+});
+
+// Made up, in the layout fitness magazines use.
+const MAGAZINE = `Upper (Chest and Back)
+FRIDAY:
+Directions: Warm up, then do 3 sets of jumping jacks.
+
+Slow Ring Row: Hang from the rings, body straight. Pull up, then take 3 seconds to lower. That's 1 rep.
+Do 4 sets of 6 to 8 per side.
+No rings? Use a bar.
+
+Tempo Box Squat: Sit back to the box. That's 1 rep. Do 10 to 12.
+3-Point Press: Press with one arm. That's 1 rep; do 8 to 10 per side.
+Superset (3 sets)
+
+Wall Sit Pushup: Do 50 total reps.
+
+EXERCISE\tWORK\tSET 1
+SLOW RING ROW\t6-8 reps
+per side
+SET 2\tSET 3\tSET 4`;
+
+describe("a magazine's layout", () => {
+  it("finds the name at the start of the paragraph, and a superset's shared sets", () => {
+    expect(findExercises(MAGAZINE)).toEqual([
+      { name: "Slow Ring Row", sets: 4, rep_min: 6, rep_max: 8 },
+      { name: "Tempo Box Squat", sets: 3, rep_min: 10, rep_max: 12 },
+      { name: "3-Point Press", sets: 3, rep_min: 8, rep_max: 10 },
+      { name: "Wall Sit Pushup", sets: null, rep_min: 50, rep_max: 50 },
+    ]);
+  });
+  it("doesn't take a label for an exercise", () => {
+    expect(findExercises("Front Squat\nTempo: Three seconds down.\nPro tip: Stay tall.\nSets and reps: 3 x 8")).toEqual([
+      { name: "Front Squat", sets: 3, rep_min: 8, rep_max: 8 },
+    ]);
+  });
+});
+
+describe("withoutExercise", () => {
+  it("takes out the exercise's own lines and nothing else", () => {
+    const left = withoutExercise(MAGAZINE, "slow ring row");
+    expect(left).not.toContain("Hang from the rings");
+    expect(left).not.toContain("4 sets");
+    expect(left).toContain("Tempo Box Squat: Sit back");
+    expect(findExercises(left).map((e) => e.name)).toEqual(["Tempo Box Squat", "3-Point Press", "Wall Sit Pushup"]);
+  });
+  it("takes out every place it's given, and a heading with its sets", () => {
+    expect(withoutExercise("Week 1\nSquat\n3 sets of 5\n\nRow: 3 x 8\n\nWeek 2\nSquat\n4 sets of 5", "Squat")).toBe("Week 1\n\nRow: 3 x 8\n\nWeek 2");
   });
 });

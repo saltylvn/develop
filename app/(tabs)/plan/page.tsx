@@ -68,7 +68,7 @@ export default async function PlanPage({
 
       {/* Add an article by hand, then the ones you've added (nothing shows until there's one). */}
       <ArticleUpload date={date} />
-      <SavedArticles articles={articles} />
+      <SavedArticles articles={articles} editPlanHref={weekPlanPath(date)} />
 
       <Panel title="What to do next" icon="target" action={<span className="font-mono text-xs text-muted">from your log</span>}>
         <NextStepsList data={steps} />

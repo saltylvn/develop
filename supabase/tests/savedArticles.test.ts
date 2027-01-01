@@ -37,6 +37,12 @@ describe("saved articles", () => {
     await expect(save(BOB, ALICE)).rejects.toThrow(/row-level security/);
   });
 
+  it("can be changed by you (to take one exercise out) and by nobody else", async () => {
+    const change = (as: string) => asUser(db, as, () => db.query("update public.saved_articles set body = 'Less text' where user_id = $1", [ALICE]));
+    expect((await change(BOB)).affectedRows ?? 0).toBe(0);
+    expect((await change(ALICE)).affectedRows).toBe(1);
+  });
+
   it("take an https link or none", async () => {
     await save(ALICE, ALICE, null);
     await expect(save(ALICE, ALICE, "javascript:alert(1)")).rejects.toThrow(/check constraint/);

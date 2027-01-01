@@ -18,7 +18,7 @@
 | **What I built** | One phone app for all three: a meal photo becomes editable calories and macros in about 2 seconds, workouts are planned for the week and ticked off on the day, and weight is tracked against a goal with a projected date. |
 | **Outcome** | In daily use since October 2026. Runs entirely on free tiers, **$0 a month** including the AI coach. AI estimates went from up to 12.5 s to **1.3–2.5 s**. |
 | **Risk and cost controls** | Invite-only, at most 25 accounts, 40 AI requests per person per day, all enforced in the database rather than in app code. |
-| **Engineering proof** | **548** automated tests, row-level security on **19 of 19** tables (checked on a real Postgres in CI), 37 versioned migrations, a strict per-request CSP, and 7 written decision records. |
+| **Engineering proof** | **572** automated tests, row-level security on **19 of 19** tables (checked on a real Postgres in CI), 37 versioned migrations, a strict per-request CSP, and 8 written decision records. |
 | **Try it** | [Live demo](https://wellness-tracker-virid.vercel.app): tap **Try the demo** for a full sample account, no sign-up. |
 
 **Contents:** [What it does](#what-it-does) · [Screens](#screens) · [How it's built](#how-its-built) · [AI features](#ai-features) · [The coach](#the-coach) · [Security](#security) · [Quality](#quality) · [Engineering decisions](#engineering-decisions) · [Running locally](#running-locally)
@@ -56,7 +56,7 @@ DEVELOP v1.0 shipped in October 2026. The `v2.0` tag marks the November redesign
 | Fitness | Weekly plan, set logging, cardio | Plus a week planner with lifting, cycling, running and swimming days, priority lifts with PRs, planned cardio and recovery days you tick off, timed sets, weekly walking goals and a gym barcode |
 | Accounts | Google sign-in and a demo | Plus username and password, invite-only sign-up enforced in the database, and an admin view to text invites and see users |
 | Coach | None | A Python agent on a Raspberry Pi writes a daily note, a weekly review and twice-weekly lifting plan advice, shown in the Coach window and the Plan tab |
-| Engineering | 232 tests, 13 tables, 21 RLS policies | 548 tests (including the database rules on a real Postgres), 19 tables, all with RLS (29 policies), 7 decision records, MIT license |
+| Engineering | 232 tests, 13 tables, 21 RLS policies | 572 tests (including the database rules on a real Postgres), 19 tables, all with RLS (29 policies), 8 decision records, MIT license |
 
 <details>
 <summary>v1.0 screenshots</summary>
@@ -126,7 +126,7 @@ An always-on **Raspberry Pi 5** at home writes the coaching notes. The agent's c
 
 ## Quality
 
-- **548 automated tests** (Vitest). Most cover the pure logic: goal and weight-plan math, the week planner, color contrast in both themes, chart ranges, AI reply validation, the model race (slow model gets a backup, failures hand off, time budget), the Content Security Policy, account and invite rules, cardio unit conversion, the database helpers (against a shared fake Supabase client), and more.
+- **572 automated tests** (Vitest). Most cover the pure logic: goal and weight-plan math, the week planner, color contrast in both themes, chart ranges, AI reply validation, the model race (slow model gets a backup, failures hand off, time budget), the Content Security Policy, account and invite rules, cardio unit conversion, the database helpers (against a shared fake Supabase client), and more.
 - **The database rules are tested on a real Postgres.** Every migration is applied in order to an in-memory Postgres ([PGlite](https://pglite.dev)) with a small stand-in for Supabase's auth schema, then tests check that row-level security is on for every table and keeps each person's rows private, that sign-up refuses missing, used and expired invite codes (and accepts an armed one for Google), that only the admin can list users or create invites, the 25-account cap, the wait-list (visitors can join but never read it or flood it), the AI daily limit, that the shared demo login can't be changed, that the coach's two logins can't reach anything beyond their one function each, that workout links off the allowlist are refused, that applying, skipping and undoing advice changes only your own exercise, that notes exactly as the Pi writes them are accepted, and exactly which functions each API role may call ([`supabase/tests/`](supabase/tests/)). They run in about a second on every pull request.
 - **A performance test** times the Fitness page's data loading against a simulated 50 ms database and fails if a day takes more than 2 round trips.
 - **CI on every pull request** (about 30 seconds): package signature check, dependency audit, ESLint, TypeScript type check and all tests, plus Vercel's preview build. Both must pass before anything merges.

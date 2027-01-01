@@ -41,18 +41,29 @@ export default function WeekSetup({
   editPlanHref?: string; // on the Plan tab: an "Edit plan" link to the whole week's plan
 }) {
   const router = useRouter();
-  const [week, setWeek] = useState<DayPlan[]>(() =>
-    PLANNABLE_WEEKDAYS.map((weekday) => {
-      const day = days.find((d) => d.weekday === weekday);
-      return dayPlan(day?.kind ?? "rest", day?.cardio_plan_kind);
-    }),
-  );
+  const onServer = PLANNABLE_WEEKDAYS.map((weekday) => {
+    const day = days.find((d) => d.weekday === weekday);
+    return dayPlan(day?.kind ?? "rest", day?.cardio_plan_kind);
+  });
+  const [week, setWeek] = useState<DayPlan[]>(onServer);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const lastSaved = useRef(week); // what the server has, to undo a failed save
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // "Add to my plan" can turn a day into a lifting day while this is on screen. Take that on, or the
+  // next tap here would save the old week over it.
+  const latest = JSON.stringify(onServer);
+  const [seen, setSeen] = useState(latest);
+  if (latest !== seen && status !== "saving") {
+    setSeen(latest);
+    setWeek(onServer);
+  }
+  useEffect(() => {
+    lastSaved.current = JSON.parse(seen);
+  }, [seen]);
 
   function tap(index: number, row: "lift" | PlanCardio) {
     const next = row === "lift" ? toggleLift(week, index) : toggleCardio(week, index, row);
